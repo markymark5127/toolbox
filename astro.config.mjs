@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Change SITE_URL (or set it in your host's env vars) once you have a domain.
-const site = process.env.SITE_URL || 'https://example.com';
+// Production domain. SITE_URL (a build variable) can override it, e.g. for previews.
+const site = process.env.SITE_URL || 'https://tapthetool.com';
 
 export default defineConfig({
   site,
