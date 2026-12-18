@@ -1,11 +1,13 @@
 // Writes dist/sw.js with a precache list of the app shell. Runs after `astro build`.
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const walk = (dir) =>
-  readdirSync(dir).flatMap((f) => {
+  !existsSync(dir)
+    ? []
+    : readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
     return statSync(p).isDirectory() ? walk(p) : [p];
   });

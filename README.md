@@ -23,7 +23,11 @@ npx playwright install chromium && npm run test:e2e
 
 Adding tools: see **CLAUDE.md**. Ideas and priorities: **backlog.md**.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare (Workers or Pages)
+
+Both work. `wrangler.jsonc` makes a Workers deploy (`npx wrangler deploy`) upload `dist/` as static assets. For Workers, build variables like `SITE_URL` go under the Worker's **Settings → Build → Variables and secrets**.
+
+### Pages
 
 1. Buy a domain (Cloudflare Registrar sells at cost).
 2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** → pick this repo.
