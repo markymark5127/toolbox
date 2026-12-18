@@ -93,6 +93,13 @@ const ogImage = new URL('/icons/og.png', Astro.site).href;
           <a href="/about/">About</a>
           <a href="/privacy/">Privacy</a>
           <a href="/terms/">Terms</a>
+          {
+            SITE.adsenseClient && (
+              <button type="button" class="link-btn" data-privacy-choices hidden>
+                Privacy choices
+              </button>
+            )
+          }
         </nav>
         <p>© {new Date().getFullYear()} {SITE.name}. Free tools that run in your browser — your files never leave your device.</p>
       </div>
@@ -101,6 +108,24 @@ const ogImage = new URL('/icons/og.png', Astro.site).href;
     <InstallBanner />
 
     <script>
+      // "Privacy choices" reopens Google's consent message (AdSense Privacy & messaging).
+      // Shown only where GDPR applies; US visitors get Google's own "Do not sell or share" link.
+      const choices = document.querySelector<HTMLButtonElement>('[data-privacy-choices]');
+      if (choices) {
+        const w = window as any;
+        w.googlefc = w.googlefc || {};
+        w.googlefc.callbackQueue = w.googlefc.callbackQueue || [];
+        w.googlefc.callbackQueue.push({
+          CONSENT_API_READY: () =>
+            w.__tcfapi?.('addEventListener', 0, (tc: { gdprApplies?: boolean } | null, ok: boolean) => {
+              choices.hidden = !(ok && tc?.gdprApplies);
+            }),
+        });
+        choices.addEventListener('click', () =>
+          w.googlefc.callbackQueue.push({ CONSENT_API_READY: () => w.googlefc.showRevocationMessage() }),
+        );
+      }
+
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {});

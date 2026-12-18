@@ -871,11 +871,25 @@ details > div {
   margin-bottom: 10px;
 }
 
-.site-footer a {
+.site-footer a,
+.site-footer .link-btn {
   color: var(--muted);
   min-height: 32px;
   display: inline-flex;
   align-items: center;
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-btn[hidden] {
+  display: none;
 }
 
 .empty {
