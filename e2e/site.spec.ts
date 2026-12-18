@@ -128,14 +128,17 @@ test('PWA basics are served', async ({ request }) => {
   expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
 });
 
-test('fits folded cover screens (280px wide) without sideways scrolling', async ({ browser }) => {
-  test.setTimeout(120_000);
-  const ctx = await browser.newContext({ viewport: { width: 280, height: 653 }, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage();
-  for (const path of ['/', ...TOOLS.map(toolUrl)]) {
-    await page.goto(path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `${path} overflow at 280px`).toBeLessThanOrEqual(1);
-  }
-  await ctx.close();
-});
+// Galaxy Fold cover (280), iPhone Duo outer (466x678), iPhone Duo inner portrait/landscape (626x890, 890x626).
+for (const [w, h] of [[280, 653], [466, 678], [626, 890], [890, 626]]) {
+  test(`no sideways scrolling at ${w}x${h}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    for (const path of ['/', ...TOOLS.map(toolUrl)]) {
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${path} overflow at ${w}px`).toBeLessThanOrEqual(1);
+    }
+    await ctx.close();
+  });
+}

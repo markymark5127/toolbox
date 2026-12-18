@@ -942,6 +942,61 @@ details > div {
   }
 }
 
+/* Unfolded book-style foldables held sideways (iPhone Duo inner screen is ~890x626,
+   Galaxy Z Fold similar): split the page into two equal panes so the fold line
+   runs through the gap between them, not through the tool. */
+@media (min-width: 820px) and (max-width: 999px) and (orientation: landscape) {
+  :root {
+    --max: 100%;
+  }
+  .tool-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+  .tool-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+  .tool-side .content > .section:first-child {
+    margin-top: 0;
+  }
+  .tool-side .tool-grid {
+    grid-template-columns: 1fr;
+  }
+  .calc-sticky,
+  .install {
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
+    width: calc(50% - 36px);
+    margin: 0;
+  }
+  main {
+    padding-top: 18px;
+  }
+}
+
+/* Short, wide screens (unfolded foldables, phones in landscape): less vertical padding. */
+@media (max-height: 680px) and (orientation: landscape) {
+  .site-header .wrap {
+    height: 52px;
+  }
+  .drop {
+    min-height: 110px;
+  }
+  textarea {
+    min-height: 140px;
+  }
+}
+
+/* Unfolded and held upright (~626x890): roomy single column, two-up tool cards. */
+@media (min-width: 600px) and (max-width: 819px) and (orientation: portrait) {
+  :root {
+    --max: 680px;
+  }
+}
+
 /* Wide screens and unfolded foldables in landscape: tool + explanation side by side. */
 @media (min-width: 1000px) {
   :root {
