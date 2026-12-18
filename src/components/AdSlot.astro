@@ -1,24 +1,26 @@
 ---
 import { SITE } from '../site';
 interface Props {
-  /** AdSense ad unit slot id. Leave empty to use auto ads. */
-  slot?: string;
+  /** Which placement this is; its ad unit id comes from SITE.adSlots. */
+  placement: keyof typeof SITE.adSlots;
 }
-const { slot } = Astro.props;
+const { placement } = Astro.props;
+const slot = SITE.adSlots[placement];
 ---
 
 {
   SITE.adsenseClient && slot && (
-    <div class="ad">
+    <aside class="ad" aria-label="Advertisement" data-placement={placement}>
+      <p class="ad-label">Advertisement</p>
       <ins
         class="adsbygoogle"
         style="display:block"
         data-ad-client={SITE.adsenseClient}
         data-ad-slot={slot}
         data-ad-format="auto"
-        data-full-width-responsive="true"
+        data-full-width-responsive="false"
       />
       <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
+    </aside>
   )
 }

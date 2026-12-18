@@ -69,7 +69,7 @@ const schema = [
 
   <ToolRenderer tool={tool} />
 
-  <AdSlot />
+  <AdSlot placement="afterTool" />
   </div>
 
   <div class="tool-side">
@@ -93,6 +93,8 @@ const schema = [
         </p>
       )
     }
+
+    <AdSlot placement="inContent" />
 
     {
       tool.faq.length > 0 && (

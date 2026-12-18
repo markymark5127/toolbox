@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { CATEGORIES } from '../../tools/categories';
 import { toolsIn } from '../../tools/catalog';
 import type { Category } from '../../tools/types';
@@ -37,4 +38,5 @@ const schema = [
   <div class="tool-grid">
     {tools.map((t) => <ToolCard tool={t} />)}
   </div>
+  <AdSlot placement="list" />
 </Base>
