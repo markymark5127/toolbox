@@ -142,3 +142,28 @@ for (const [w, h] of [[280, 653], [466, 678], [626, 890], [890, 626]]) {
     await ctx.close();
   });
 }
+
+// Fakes Google's consent API (googlefc + __tcfapi) to check the footer "Privacy choices" link.
+for (const gdprApplies of [true, false]) {
+  test(`privacy choices link ${gdprApplies ? 'shows and reopens consent' : 'stays hidden'} when GDPR ${gdprApplies ? 'applies' : "doesn't apply"}`, async ({ page }) => {
+    await page.route(/googlesyndication|doubleclick|fundingchoices/, (r) => r.abort());
+    await page.addInitScript((applies) => {
+      const w = window as any;
+      w.__revoked = 0;
+      w.__tcfapi = (_cmd: string, _v: number, cb: (tc: object, ok: boolean) => void) => cb({ gdprApplies: applies }, true);
+      w.googlefc = {
+        showRevocationMessage: () => w.__revoked++,
+        callbackQueue: { push: (o: Record<string, () => void>) => o.CONSENT_API_READY?.() },
+      };
+    }, gdprApplies);
+    await page.goto('/');
+    const link = page.getByRole('button', { name: 'Privacy choices' });
+    if (!gdprApplies) {
+      await expect(link).toBeHidden();
+      return;
+    }
+    await expect(link).toBeVisible();
+    await link.click();
+    expect(await page.evaluate(() => (window as any).__revoked)).toBe(1);
+  });
+}
