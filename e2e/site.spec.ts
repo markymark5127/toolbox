@@ -7,8 +7,10 @@ const fixture = (f: string) => new URL(`./fixtures/${f}`, import.meta.url).pathn
 
 const trackErrors = (page: Page) => {
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // Only count errors from our own pages, not third-party ad scripts.
+  const ours = (url?: string) => !url || url.startsWith('http://localhost');
+  page.on('pageerror', (e) => ours((e.stack || '').match(/https?:\/\/[^\s)]+/)?.[0]) && errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && ours(m.location().url) && errors.push(m.text()));
   return errors;
 };
 
