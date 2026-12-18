@@ -10,6 +10,17 @@ export const SITE = {
   adsenseClient: ((v) => (v === 'off' ? undefined : v))(
     (import.meta.env.PUBLIC_ADSENSE_CLIENT as string | undefined) || 'ca-pub-6923051488488125',
   ),
+  // AdSense ad unit slot ids for the in-page placements (AdSense → Ads → By ad unit → Display ads).
+  // Units: "After tool", "In content", "Lists". An empty id turns that placement off.
+  // PUBLIC_AD_SLOT_* build variables override these.
+  adSlots: {
+    /** Tool pages: under the tool, after the user has their result. */
+    afterTool: (import.meta.env.PUBLIC_AD_SLOT_AFTER_TOOL as string | undefined) || '8315572194',
+    /** Tool pages: between "About this tool" and the FAQ. */
+    inContent: (import.meta.env.PUBLIC_AD_SLOT_IN_CONTENT as string | undefined) || '1750163843',
+    /** Home and category pages: between tool lists. */
+    list: (import.meta.env.PUBLIC_AD_SLOT_LIST as string | undefined) || '5497837164',
+  },
   // Optional: Cloudflare Web Analytics token (PUBLIC_CF_ANALYTICS_TOKEN).
   cfAnalyticsToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined,
 };

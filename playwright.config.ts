@@ -11,7 +11,13 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4321',
     ...devices['Pixel 7'],
-    launchOptions: executablePath ? { executablePath } : {},
+    launchOptions: {
+      ...(executablePath ? { executablePath } : {}),
+      // Never request real ads from tests: that would be invalid traffic on the AdSense account.
+      args: [
+        '--host-resolver-rules=MAP *.googlesyndication.com ~NOTFOUND, MAP *.doubleclick.net ~NOTFOUND, MAP *.adtrafficquality.google ~NOTFOUND, MAP *.googleadservices.com ~NOTFOUND',
+      ],
+    },
   },
   webServer: {
     command: 'node scripts/serve-dist.mjs',
