@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+const updated = 'December 18, 2026';
+---
+
+<Base title="Privacy Policy" description={`How ${SITE.name} handles your data: no accounts, and files are processed on your device.`}>
+  <div class="content">
+    <h1>Privacy Policy</h1>
+    <p class="lede">Last updated {updated}</p>
+
+    <h2>The short version</h2>
+    <ul>
+      <li>There are no accounts. We don’t ask for your name, email or anything else.</li>
+      <li>Files you open in our tools (images, PDFs, text) are processed <strong>on your device</strong> in your browser. They are never uploaded to our servers.</li>
+      <li>Numbers you type into calculators stay in your browser. Some tools remember your last inputs on your device so they’re there next time.</li>
+      <li>We show ads and use basic analytics, which may use cookies — details below.</li>
+    </ul>
+
+    <h2>Information stored on your device</h2>
+    <p>We use your browser’s local storage to remember things like recently used tools, your last calculator inputs and whether you dismissed the “add to home screen” message. This never leaves your device, and you can clear it any time by clearing your browser’s site data.</p>
+
+    <h2>Advertising</h2>
+    <p>We use Google AdSense to show ads, which keeps the tools free. Google and its partners may use cookies to serve ads based on your visits to this and other websites. You can learn more and opt out of personalized advertising at <a href="https://adssettings.google.com" rel="nofollow">Google Ad Settings</a> and read how Google uses data at <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">policies.google.com/technologies/partner-sites</a>.</p>
+    <p>Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads or non-essential cookies are used.</p>
+
+    <h2>Analytics</h2>
+    <p>We may use privacy-focused analytics (such as Cloudflare Web Analytics) to count page views and see which tools are useful. This doesn’t use cookies to track you across sites, and it never includes the contents of your files.</p>
+
+    <h2>Hosting</h2>
+    <p>Our host may keep standard server logs (such as IP address, browser type and the page requested) for security and reliability.</p>
+
+    <h2>Children</h2>
+    <p>The site is not directed at children under 13, and we don’t knowingly collect personal information from them.</p>
+
+    <h2>Your choices</h2>
+    <p>You can block or delete cookies in your browser settings, use the ad choices links above, and clear local storage at any time. Because we don’t keep accounts or personal profiles, there is no personal data on our side to request or delete.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, we’ll update the date at the top of this page.</p>
+  </div>
+</Base>

@@ -1,0 +1,249 @@
+---
+import { FORMATS } from '../../tools/image-formats';
+
+interface Props {
+  from?: string;
+  to?: string;
+  mode?: 'convert' | 'compress' | 'resize';
+}
+const { from, to, mode = 'convert' } = Astro.props;
+const outDefault = to ?? (mode === 'convert' ? 'jpg' : 'jpg');
+const accept =
+  from === 'heic'
+    ? '.heic,.heif,image/heic,image/heif'
+    : from
+      ? `${FORMATS[from].mime},.${FORMATS[from].ext}${from === 'jpg' ? ',.jpeg' : ''}`
+      : 'image/*,.heic,.heif';
+const fromLabel = from ? FORMATS[from].label : 'images';
+const maxDefault = mode === 'compress' ? 2000 : mode === 'resize' ? 1080 : '';
+const qualityDefault = mode === 'compress' ? 75 : 90;
+---
+
+<div class="card" data-imgconv data-mode={mode}>
+  <label class="drop" data-drop>
+    <span style="font-size:2rem" aria-hidden="true">📷</span>
+    <strong>Choose {fromLabel}</strong>
+    <small>or drag & drop · nothing is uploaded</small>
+    <input type="file" accept={accept} multiple data-input />
+  </label>
+
+  <div class="grid-2" style="margin-top:14px">
+    <label class="field">
+      <span>Convert to</span>
+      <div class="input-wrap">
+        <select data-format>
+          <option value="jpg" selected={outDefault === 'jpg'}>JPG</option>
+          <option value="png" selected={outDefault === 'png'}>PNG</option>
+          <option value="webp" selected={outDefault === 'webp'}>WEBP</option>
+          <option value="pdf" selected={outDefault === 'pdf'}>PDF</option>
+        </select>
+      </div>
+    </label>
+    <label class="field" data-maxwrap hidden={mode === 'convert'}>
+      <span>Max size</span>
+      <div class="input-wrap">
+        <input type="number" inputmode="numeric" min="16" max="20000" step="1" placeholder="Original" value={maxDefault} data-max />
+        <span class="unit">px</span>
+      </div>
+    </label>
+  </div>
+
+  <label class="field" data-qualitywrap>
+    <span>Quality: <output data-qout>{qualityDefault}</output>%</span>
+    <input type="range" min="30" max="100" step="1" value={qualityDefault} data-quality />
+  </label>
+
+  <div data-pdfopts hidden>
+    <div class="grid-2">
+      <label class="field">
+        <span>PDF pages</span>
+        <div class="input-wrap">
+          <select data-pdfmode>
+            <option value="one">All images in one PDF</option>
+            <option value="each">One PDF per image</option>
+          </select>
+        </div>
+      </label>
+      <label class="field">
+        <span>Page size</span>
+        <div class="input-wrap">
+          <select data-pagesize>
+            <option value="fit">Same as image</option>
+            <option value="letter">US Letter</option>
+            <option value="a4">A4</option>
+          </select>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  {
+    mode === 'convert' && (
+      <button type="button" class="btn btn-sm" data-moreopts style="margin-bottom:12px">
+        Resize too…
+      </button>
+    )
+  }
+
+  <ul class="file-list" data-list></ul>
+
+  <div class="btn-row" style="margin-top:14px">
+    <button type="button" class="btn btn-primary btn-block" data-go disabled>Convert</button>
+  </div>
+  <div data-status class="note" aria-live="polite"></div>
+  <div class="btn-row" data-after hidden style="margin-top:10px">
+    <button type="button" class="btn" data-share hidden>📤 Save / Share</button>
+    <button type="button" class="btn" data-zip hidden>⬇️ Download all (ZIP)</button>
+    <button type="button" class="btn" data-clear>Start over</button>
+  </div>
+</div>
+
+<script>
+  import { decode, encode, imagesToPdf, baseName, humanSize, type OutFormat, type PageSize } from '../../lib/image';
+  import { bindDrop, canShareFiles, esc, saveBlob, shareFiles, zipFiles, type OutFile } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-imgconv]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const input = $<HTMLInputElement>('[data-input]');
+    const drop = $<HTMLElement>('[data-drop]');
+    const format = $<HTMLSelectElement>('[data-format]');
+    const quality = $<HTMLInputElement>('[data-quality]');
+    const qout = $<HTMLOutputElement>('[data-qout]');
+    const qwrap = $<HTMLElement>('[data-qualitywrap]');
+    const maxWrap = $<HTMLElement>('[data-maxwrap]');
+    const max = $<HTMLInputElement>('[data-max]');
+    const pdfOpts = $<HTMLElement>('[data-pdfopts]');
+    const pdfMode = $<HTMLSelectElement>('[data-pdfmode]');
+    const pageSize = $<HTMLSelectElement>('[data-pagesize]');
+    const list = $<HTMLUListElement>('[data-list]');
+    const go = $<HTMLButtonElement>('[data-go]');
+    const status = $<HTMLElement>('[data-status]');
+    const after = $<HTMLElement>('[data-after]');
+    const shareBtn = $<HTMLButtonElement>('[data-share]');
+    const zipBtn = $<HTMLButtonElement>('[data-zip]');
+    const more = root.querySelector<HTMLButtonElement>('[data-moreopts]');
+
+    let files: File[] = [];
+    let outputs: OutFile[] = [];
+    const urls: string[] = [];
+
+    const syncOptions = () => {
+      const f = format.value;
+      qwrap.hidden = f === 'png';
+      pdfOpts.hidden = f !== 'pdf';
+      qout.textContent = quality.value;
+      go.textContent = f === 'pdf' ? 'Make PDF' : `Convert to ${f.toUpperCase()}`;
+    };
+    format.addEventListener('change', syncOptions);
+    quality.addEventListener('input', syncOptions);
+    more?.addEventListener('click', () => {
+      maxWrap.hidden = false;
+      more.hidden = true;
+      max.focus();
+    });
+    syncOptions();
+
+    const clearOutputs = () => {
+      outputs = [];
+      urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      after.hidden = true;
+      status.textContent = '';
+    };
+
+    const renderList = () => {
+      list.innerHTML = files
+        .map(
+          (f, i) =>
+            `<li class="file-item" data-i="${i}"><span aria-hidden="true">🖼️</span><span class="name">${esc(f.name)}<br><span class="meta">${humanSize(f.size)}</span></span><span data-res></span></li>`,
+        )
+        .join('');
+      go.disabled = files.length === 0;
+    };
+
+    bindDrop(drop, input, (picked) => {
+      clearOutputs();
+      files = [...files, ...picked];
+      renderList();
+    });
+
+    root.querySelector('[data-clear]')!.addEventListener('click', () => {
+      files = [];
+      clearOutputs();
+      renderList();
+    });
+
+    const link = (o: OutFile, label: string) => {
+      const url = URL.createObjectURL(o.blob);
+      urls.push(url);
+      return `<a class="btn btn-sm" href="${url}" download="${esc(o.name)}">${label}</a>`;
+    };
+
+    go.addEventListener('click', async () => {
+      if (!files.length) return;
+      clearOutputs();
+      go.disabled = true;
+      const fmt = format.value as OutFormat;
+      const q = Number(quality.value) / 100;
+      const maxSide = Number(max.value) || undefined;
+      const pdfParts: { blob: Blob; width: number; height: number }[] = [];
+      let failed = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const row = list.querySelector(`[data-i="${i}"] [data-res]`) as HTMLElement;
+        status.textContent = `Working… ${i + 1} of ${files.length}`;
+        row.textContent = '⏳';
+        try {
+          const img = await decode(f);
+          if (fmt === 'pdf') {
+            const enc = await encode(img, { format: 'jpg', quality: Math.max(q, 0.85), maxSide });
+            if ('close' in img.source) (img.source as ImageBitmap).close();
+            if (pdfMode.value === 'each') {
+              const pdf = await imagesToPdf([enc], pageSize.value as PageSize);
+              const out = { name: `${baseName(f.name)}.pdf`, blob: pdf };
+              outputs.push(out);
+              row.innerHTML = link(out, 'Save');
+            } else {
+              pdfParts.push(enc);
+              row.textContent = '✓';
+            }
+          } else {
+            const enc = await encode(img, { format: fmt, quality: q, maxSide });
+            if ('close' in img.source) (img.source as ImageBitmap).close();
+            const out = { name: `${baseName(f.name)}.${fmt}`, blob: enc.blob };
+            outputs.push(out);
+            const pctChange = Math.round((1 - enc.blob.size / f.size) * 100);
+            row.innerHTML = `<span class="meta">${humanSize(enc.blob.size)}${pctChange > 0 ? ` (−${pctChange}%)` : ''}</span> ${link(out, 'Save')}`;
+          }
+        } catch (err) {
+          failed++;
+          row.innerHTML = `<span class="meta" style="color:var(--err)">${esc((err as Error).message || 'Could not convert')}</span>`;
+        }
+      }
+
+      if (fmt === 'pdf' && pdfMode.value === 'one' && pdfParts.length) {
+        status.textContent = 'Building PDF…';
+        const pdf = await imagesToPdf(pdfParts, pageSize.value as PageSize);
+        const name = files.length === 1 ? `${baseName(files[0].name)}.pdf` : 'images.pdf';
+        outputs = [{ name, blob: pdf }];
+        status.innerHTML = `PDF ready · ${humanSize(pdf.size)} · ${pdfParts.length} page${pdfParts.length > 1 ? 's' : ''} ${link(outputs[0], '⬇️ Save PDF')}`;
+      } else {
+        status.textContent = `Done — ${outputs.length} file${outputs.length === 1 ? '' : 's'} ready${failed ? `, ${failed} failed` : ''}.`;
+      }
+
+      after.hidden = outputs.length === 0;
+      zipBtn.hidden = outputs.length < 2;
+      shareBtn.hidden = !canShareFiles();
+      go.disabled = false;
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      if (!(await shareFiles(outputs))) outputs.forEach(saveBlob);
+    });
+    zipBtn.addEventListener('click', async () => {
+      zipBtn.disabled = true;
+      saveBlob({ name: 'converted.zip', blob: await zipFiles(outputs) });
+      zipBtn.disabled = false;
+    });
+  });
+</script>

@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { CATEGORIES } from '../tools/categories';
+import { TOOLS, toolBySlug, toolsIn } from '../tools/catalog';
+import type { Tool } from '../tools/types';
+import { SITE } from '../site';
+
+const POPULAR = ['heic-to-jpg', 'compress-image', 'merge-pdf', 'tdee-calculator', 'tip-calculator', 'sensitivity-converter'];
+const popular = POPULAR.map(toolBySlug).filter((t): t is Tool => !!t);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: new URL('/', Astro.site).href,
+    description: SITE.description,
+  },
+];
+---
+
+<Base title={`${SITE.name} — Free Tools for Images, PDFs, Health & Money`} description={SITE.description} schema={schema}>
+  <h1>Free tools, right on your phone</h1>
+  <p class="lede">{SITE.tagline} {TOOLS.length} tools and counting.</p>
+
+  <div class="search" id="search">
+    <label class="sr-only" for="q">Search tools</label>
+    <input id="q" type="search" placeholder="Search — try “heic”, “pdf”, “calories”" autocomplete="off" enterkeyhint="search" />
+  </div>
+
+  <div class="chips" style="margin-top:12px" aria-label="Categories">
+    {
+      CATEGORIES.map((c) => (
+        <a class="chip" href={`#cat-${c.id}`}>
+          <span aria-hidden="true">{c.emoji}</span>
+          {c.name}
+        </a>
+      ))
+    }
+  </div>
+
+  <section class="section" id="results" hidden>
+    <h2>Results</h2>
+    <div class="tool-grid" data-results></div>
+    <p class="empty" data-none hidden>No tools match yet. Try another word.</p>
+  </section>
+
+  <div data-browse>
+    <section class="section" id="recent" hidden>
+      <h2>Recently used</h2>
+      <div class="tool-grid" data-recent></div>
+    </section>
+
+    <section class="section">
+      <h2>Popular</h2>
+      <div class="tool-grid">{popular.map((t) => <ToolCard tool={t} />)}</div>
+    </section>
+
+    {
+      CATEGORIES.map((c) => (
+        <section class="section" id={`cat-${c.id}`}>
+          <h2>
+            <a href={`/${c.id}/`} style="color:inherit;text-decoration:none">
+              {c.emoji} {c.name}
+            </a>
+          </h2>
+          <div class="tool-grid" data-all>
+            {toolsIn(c.id).map((t) => (
+              <ToolCard tool={t} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const browse = document.querySelector('[data-browse]') as HTMLElement;
+  const resultsWrap = document.getElementById('results') as HTMLElement;
+  const results = document.querySelector('[data-results]') as HTMLElement;
+  const none = document.querySelector('[data-none]') as HTMLElement;
+  const all = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-all] .tool-card'));
+
+  const run = () => {
+    const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      resultsWrap.hidden = true;
+      browse.hidden = false;
+      return;
+    }
+    const hits = all.filter((a) => terms.every((t) => (a.dataset.search || '').includes(t)));
+    results.replaceChildren(...hits.map((a) => a.cloneNode(true)));
+    none.hidden = hits.length > 0;
+    resultsWrap.hidden = false;
+    browse.hidden = true;
+  };
+  q.addEventListener('input', run);
+  const focusSearch = () => location.hash === '#search' && q.focus();
+  focusSearch();
+  window.addEventListener('hashchange', focusSearch);
+
+  try {
+    const recent: string[] = JSON.parse(localStorage.getItem('tb:recent') || '[]');
+    const cards = recent
+      .map((s) => all.find((a) => a.dataset.slug === s))
+      .filter((a): a is HTMLAnchorElement => !!a)
+      .slice(0, 4);
+    if (cards.length) {
+      (document.querySelector('[data-recent]') as HTMLElement).replaceChildren(...cards.map((a) => a.cloneNode(true)));
+      (document.getElementById('recent') as HTMLElement).hidden = false;
+    }
+  } catch {}
+</script>

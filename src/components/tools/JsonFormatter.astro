@@ -1,0 +1,61 @@
+<div class="card" data-json>
+  <label class="field">
+    <span>JSON</span>
+    <textarea data-in spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"paste": "your JSON here"}'></textarea>
+  </label>
+  <div class="grid-2">
+    <label class="field">
+      <span>Indent</span>
+      <div class="input-wrap">
+        <select data-indent>
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tabs</option>
+        </select>
+      </div>
+    </label>
+    <div></div>
+  </div>
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" data-act="format">Format</button>
+    <button type="button" class="btn" data-act="min">Minify</button>
+    <button type="button" class="btn" data-act="copy">Copy</button>
+  </div>
+  <div data-msg aria-live="polite" style="margin-top:12px"></div>
+</div>
+
+<script>
+  import { formatJson } from '../../lib/dev';
+  import { esc } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-json]').forEach((root) => {
+    const ta = root.querySelector('[data-in]') as HTMLTextAreaElement;
+    const indent = root.querySelector('[data-indent]') as HTMLSelectElement;
+    const msg = root.querySelector('[data-msg]') as HTMLElement;
+    const show = (html: string) => (msg.innerHTML = html);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const act = b.dataset.act;
+        if (act === 'copy') {
+          try {
+            await navigator.clipboard.writeText(ta.value);
+            show('<div class="alert">Copied to clipboard.</div>');
+          } catch {
+            ta.select();
+          }
+          return;
+        }
+        const ind = act === 'min' ? 'min' : indent.value === 'tab' ? 1 : Number(indent.value);
+        const r = formatJson(ta.value, ind);
+        if (r.ok) {
+          ta.value = indent.value === 'tab' && act !== 'min' ? r.text.replace(/^( )+/gm, (m) => '\t'.repeat(m.length)) : r.text;
+          show(`<div class="alert" style="background:var(--brand-soft);color:var(--text)">✓ Valid JSON · ${r.text.length.toLocaleString()} characters</div>`);
+        } else {
+          const where = r.line ? ` (line ${r.line}, column ${r.col})` : '';
+          show(`<div class="alert alert-err">✗ ${esc(r.error)}${where}</div>`);
+        }
+      }),
+    );
+  });
+</script>

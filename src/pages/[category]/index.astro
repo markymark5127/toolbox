@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { CATEGORIES } from '../../tools/categories';
+import { toolsIn } from '../../tools/catalog';
+import type { Category } from '../../tools/types';
+import { SITE } from '../../site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+const { category } = Astro.props;
+const tools = toolsIn(category.id);
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${category.name} tools`,
+    itemListElement: tools.map((t, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: t.name,
+      url: new URL(`/${t.category}/${t.slug}/`, Astro.site).href,
+    })),
+  },
+];
+---
+
+<Base title={`Free ${category.name} Tools`} description={`${category.blurb} Free on ${SITE.name} — no sign-up, runs in your browser.`} schema={schema}>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a></nav>
+  <h1>{category.emoji} {category.name} tools</h1>
+  <p class="lede">{category.blurb}</p>
+  <div class="tool-grid">
+    {tools.map((t) => <ToolCard tool={t} />)}
+  </div>
+</Base>

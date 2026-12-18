@@ -1,0 +1,27 @@
+{
+  "name": "toolbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/build-sw.mjs",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "astro check && vitest run && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
+    "fflate": "^0.8.4",
+    "heic2any": "^0.0.4",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

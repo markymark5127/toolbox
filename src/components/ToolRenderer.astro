@@ -1,0 +1,23 @@
+---
+import type { Tool } from '../tools/types';
+import Calculator from './tools/Calculator.astro';
+import ImageConverter from './tools/ImageConverter.astro';
+import PdfMerge from './tools/PdfMerge.astro';
+import PdfSplit from './tools/PdfSplit.astro';
+import JsonFormatter from './tools/JsonFormatter.astro';
+import Base64Tool from './tools/Base64Tool.astro';
+import JwtDecoder from './tools/JwtDecoder.astro';
+
+interface Props {
+  tool: Tool;
+}
+const { kind } = Astro.props.tool;
+---
+
+{kind.type === 'calc' && <Calculator calcId={kind.calc} />}
+{kind.type === 'image-convert' && <ImageConverter from={kind.from} to={kind.to} mode={kind.mode} />}
+{kind.type === 'pdf-merge' && <PdfMerge />}
+{kind.type === 'pdf-split' && <PdfSplit />}
+{kind.type === 'json-format' && <JsonFormatter />}
+{kind.type === 'base64' && <Base64Tool />}
+{kind.type === 'jwt-decode' && <JwtDecoder />}

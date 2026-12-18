@@ -1,0 +1,92 @@
+<div class="card" data-pdfmerge>
+  <label class="drop" data-drop>
+    <span style="font-size:2rem" aria-hidden="true">📄</span>
+    <strong>Choose PDFs</strong>
+    <small>pick two or more · nothing is uploaded</small>
+    <input type="file" accept="application/pdf,.pdf" multiple data-input />
+  </label>
+  <ul class="file-list" data-list></ul>
+  <div class="btn-row" style="margin-top:14px">
+    <button type="button" class="btn btn-primary btn-block" data-go disabled>Merge PDFs</button>
+  </div>
+  <div data-status class="note" aria-live="polite"></div>
+  <div class="btn-row" data-after hidden style="margin-top:10px">
+    <button type="button" class="btn" data-share hidden>📤 Share</button>
+    <button type="button" class="btn" data-clear>Start over</button>
+  </div>
+</div>
+
+<script>
+  import { bindDrop, canShareFiles, esc, shareFiles, type OutFile } from '../../lib/files';
+  import { humanSize } from '../../lib/image';
+
+  document.querySelectorAll<HTMLElement>('[data-pdfmerge]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const list = $<HTMLUListElement>('[data-list]');
+    const go = $<HTMLButtonElement>('[data-go]');
+    const status = $<HTMLElement>('[data-status]');
+    const after = $<HTMLElement>('[data-after]');
+    const share = $<HTMLButtonElement>('[data-share]');
+    let files: File[] = [];
+    let output: OutFile | null = null;
+    let url = '';
+
+    const render = () => {
+      list.innerHTML = files
+        .map(
+          (f, i) => `<li class="file-item">
+            <span class="meta">${i + 1}.</span>
+            <span class="name">${esc(f.name)}<br><span class="meta">${humanSize(f.size)}</span></span>
+            <button class="icon-btn" data-up="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button class="icon-btn" data-down="${i}" aria-label="Move down" ${i === files.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="icon-btn" data-del="${i}" aria-label="Remove">✕</button>
+          </li>`,
+        )
+        .join('');
+      go.disabled = files.length < 2;
+      status.textContent = files.length === 1 ? 'Add at least one more PDF.' : '';
+    };
+
+    list.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (!b) return;
+      const swap = (a: number, c: number) => ([files[a], files[c]] = [files[c], files[a]]);
+      if (b.dataset.up) swap(+b.dataset.up, +b.dataset.up - 1);
+      if (b.dataset.down) swap(+b.dataset.down, +b.dataset.down + 1);
+      if (b.dataset.del) files.splice(+b.dataset.del, 1);
+      after.hidden = true;
+      render();
+    });
+
+    bindDrop($('[data-drop]'), $<HTMLInputElement>('[data-input]'), (picked) => {
+      files = [...files, ...picked.filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))];
+      after.hidden = true;
+      render();
+    });
+
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      status.textContent = 'Merging…';
+      try {
+        const { mergePdfs } = await import('../../lib/pdf');
+        const bytes = await mergePdfs(await Promise.all(files.map((f) => f.arrayBuffer())));
+        output = { name: 'merged.pdf', blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }) };
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(output.blob);
+        status.innerHTML = `Merged ${files.length} files · ${humanSize(output.blob.size)} <a class="btn btn-sm btn-primary" href="${url}" download="merged.pdf">⬇️ Save PDF</a>`;
+        after.hidden = false;
+        share.hidden = !canShareFiles();
+      } catch (err) {
+        status.innerHTML = `<span class="alert alert-err" style="display:block">${esc((err as Error).message)}</span>`;
+      }
+      go.disabled = false;
+    });
+
+    share.addEventListener('click', () => output && shareFiles([output]));
+    $('[data-clear]').addEventListener('click', () => {
+      files = [];
+      after.hidden = true;
+      render();
+    });
+  });
+</script>

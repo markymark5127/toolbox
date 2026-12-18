@@ -1,0 +1,54 @@
+<div class="card" data-b64>
+  <label class="field">
+    <span>Input</span>
+    <textarea data-in spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Text or Base64"></textarea>
+  </label>
+  <label class="field" style="display:flex;align-items:center;gap:10px">
+    <input type="checkbox" data-url style="width:22px;height:22px" />
+    <span style="margin:0">URL-safe (- and _, no padding)</span>
+  </label>
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" data-act="enc">Encode</button>
+    <button type="button" class="btn" data-act="dec">Decode</button>
+  </div>
+  <label class="field" style="margin-top:14px">
+    <span>Result</span>
+    <textarea data-out readonly spellcheck="false"></textarea>
+  </label>
+  <div class="btn-row">
+    <button type="button" class="btn" data-act="copy">Copy result</button>
+    <button type="button" class="btn" data-act="swap">↕ Use as input</button>
+  </div>
+  <div data-msg aria-live="polite" style="margin-top:12px"></div>
+</div>
+
+<script>
+  import { b64decode, b64encode } from '../../lib/dev';
+  import { esc } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-b64]').forEach((root) => {
+    const input = root.querySelector('[data-in]') as HTMLTextAreaElement;
+    const out = root.querySelector('[data-out]') as HTMLTextAreaElement;
+    const url = root.querySelector('[data-url]') as HTMLInputElement;
+    const msg = root.querySelector('[data-msg]') as HTMLElement;
+    root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        msg.innerHTML = '';
+        try {
+          if (b.dataset.act === 'enc') out.value = b64encode(input.value, url.checked);
+          if (b.dataset.act === 'dec') out.value = b64decode(input.value);
+          if (b.dataset.act === 'swap') {
+            input.value = out.value;
+            out.value = '';
+          }
+          if (b.dataset.act === 'copy') {
+            await navigator.clipboard.writeText(out.value);
+            msg.innerHTML = '<div class="alert">Copied.</div>';
+          }
+        } catch (e) {
+          msg.innerHTML = `<div class="alert alert-err">${esc((e as Error).message)}</div>`;
+        }
+      }),
+    );
+  });
+</script>

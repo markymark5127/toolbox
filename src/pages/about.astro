@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title={`About ${SITE.name}`} description={`${SITE.name} is a set of free, private tools that run entirely in your browser.`}>
+  <div class="content">
+    <h1>About {SITE.name}</h1>
+    <p>{SITE.name} is a growing collection of small, free tools for everyday jobs — converting iPhone photos, merging PDFs, working out calories, tips, paint and more.</p>
+    <h2>How it’s different</h2>
+    <ul>
+      <li><strong>No sign-up.</strong> Open a tool and use it.</li>
+      <li><strong>Private by design.</strong> Your files are processed on your own device and never uploaded.</li>
+      <li><strong>Built for phones.</strong> Add it to your home screen and it opens like an app — many tools even work offline.</li>
+      <li><strong>Free.</strong> Ads keep the lights on.</li>
+    </ul>
+    <h2>Add it to your home screen</h2>
+    <p><strong>iPhone/iPad (Safari):</strong> tap the Share button, then “Add to Home Screen”.<br />
+      <strong>Android (Chrome):</strong> tap the ⋮ menu, then “Add to Home screen” or “Install app”.</p>
+    <h2>Suggest a tool</h2>
+    <p>New tools are added regularly. If there’s one you’d like to see, let us know.</p>
+  </div>
+</Base>

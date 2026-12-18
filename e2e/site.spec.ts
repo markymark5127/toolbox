@@ -1,0 +1,127 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { TOOLS, toolUrl } from '../src/tools/catalog';
+import { CATEGORIES } from '../src/tools/categories';
+
+const fixture = (f: string) => new URL(`./fixtures/${f}`, import.meta.url).pathname;
+
+const trackErrors = (page: Page) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  return errors;
+};
+
+test('home page lists every tool and search filters', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('[data-all] .tool-card')).toHaveCount(TOOLS.length);
+  await page.fill('#q', 'heic');
+  const hits = page.locator('[data-results] .tool-card');
+  await expect(hits.first()).toBeVisible();
+  for (const t of await hits.allTextContents()) expect(t.toLowerCase()).toContain('heic');
+  await page.fill('#q', 'zzzznotatool');
+  await expect(page.locator('[data-none]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('every tool and category page renders without errors', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = trackErrors(page);
+  for (const c of CATEGORIES) {
+    await page.goto(`/${c.id}/`);
+    await expect(page.locator('h1')).toBeVisible();
+  }
+  for (const t of TOOLS) {
+    await page.goto(toolUrl(t));
+    await expect(page.locator('h1'), t.slug).toHaveText(t.name);
+    if (t.kind.type === 'calc') await expect(page.locator('.result-main, .alert').first(), t.slug).toBeVisible();
+    // Nothing on the page should be wider than the phone screen.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${t.slug} horizontal overflow`).toBeLessThanOrEqual(1);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('calculator updates live and puts inputs in the URL', async ({ page }) => {
+  await page.goto('/health/tdee-calculator/');
+  await page.selectOption('select[name=units]', 'metric');
+  await page.fill('input[name=kg]', '80');
+  await page.fill('input[name=cm]', '180');
+  await page.fill('input[name=age]', '30');
+  await page.selectOption('select[name=activity]', '1.55');
+  await expect(page.locator('.result-main strong')).toHaveText('2,759 kcal/day');
+  await expect(page).toHaveURL(/units=metric/);
+  // Shared link restores the same numbers.
+  await page.goto(page.url());
+  await expect(page.locator('.result-main strong')).toHaveText('2,759 kcal/day');
+  // Imperial-only inputs are hidden in metric mode.
+  await expect(page.locator('[data-field=lb]')).toBeHidden();
+});
+
+test('converts PNG to JPG in the browser', async ({ page }) => {
+  await page.goto('/image/png-to-jpg/');
+  await page.setInputFiles('[data-imgconv] input[type=file]', fixture('sample.png'));
+  await page.click('[data-go]');
+  const save = page.locator('[data-list] a[download]');
+  await expect(save).toHaveAttribute('download', 'sample.jpg');
+  const download = page.waitForEvent('download');
+  await save.click();
+  const file = await (await download).path();
+  const bytes = readFileSync(file!);
+  expect([bytes[0], bytes[1]]).toEqual([0xff, 0xd8]); // JPEG magic
+});
+
+test('makes one PDF from images', async ({ page }) => {
+  await page.goto('/image/png-to-pdf/');
+  await page.setInputFiles('[data-imgconv] input[type=file]', [fixture('sample.png'), fixture('sample.png')]);
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toContainText('2 pages');
+  const download = page.waitForEvent('download');
+  await page.locator('[data-status] a[download]').click();
+  const bytes = readFileSync((await (await download).path())!);
+  expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
+});
+
+test('merges PDFs', async ({ page }) => {
+  await page.goto('/pdf/merge-pdf/');
+  await page.setInputFiles('[data-pdfmerge] input[type=file]', [fixture('a.pdf'), fixture('b.pdf')]);
+  await page.click('[data-go]');
+  await expect(page.locator('[data-status]')).toContainText('Merged 2 files');
+});
+
+test('splits a PDF by range', async ({ page }) => {
+  await page.goto('/pdf/split-pdf/');
+  await page.setInputFiles('[data-pdfsplit] input[type=file]', fixture('b.pdf'));
+  await expect(page.locator('[data-info]')).toContainText('3 pages');
+  await page.fill('[data-ranges]', '1, 3');
+  await page.click('[data-go]');
+  await expect(page.locator('[data-out] a[download]')).toHaveAttribute('download', 'b-pages.pdf');
+});
+
+test('dev tools work', async ({ page }) => {
+  await page.goto('/dev/json-formatter/');
+  await page.fill('[data-in]', '{"a":[1,2]}');
+  await page.click('[data-act=format]');
+  await expect(page.locator('[data-in]')).toHaveValue('{\n  "a": [\n    1,\n    2\n  ]\n}');
+  await page.fill('[data-in]', '{"a":}');
+  await page.click('[data-act=format]');
+  await expect(page.locator('.alert-err')).toBeVisible();
+
+  await page.goto('/dev/base64/');
+  await page.fill('[data-in]', 'hello 👋');
+  await page.click('[data-act=enc]');
+  await expect(page.locator('[data-out]')).toHaveValue('aGVsbG8g8J+Riw==');
+});
+
+test('PWA basics are served', async ({ request }) => {
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true);
+  const sw = await request.get('/sw.js');
+  expect(sw.ok()).toBe(true);
+  expect(await sw.text()).toContain('/offline/');
+  expect((await request.get('/robots.txt')).ok()).toBe(true);
+  expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
+});

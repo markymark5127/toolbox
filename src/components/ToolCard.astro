@@ -1,0 +1,18 @@
+---
+import type { Tool } from '../tools/types';
+import { toolUrl } from '../tools/catalog';
+
+interface Props {
+  tool: Tool;
+}
+const { tool } = Astro.props;
+const search = [tool.name, tool.lede, ...(tool.keywords ?? [])].join(' ').toLowerCase();
+---
+
+<a class="tool-card" href={toolUrl(tool)} data-search={search} data-slug={tool.slug}>
+  <span class="emoji" aria-hidden="true">{tool.emoji}</span>
+  <span>
+    <span class="t">{tool.name}</span>
+    <span class="d">{tool.lede}</span>
+  </span>
+</a>

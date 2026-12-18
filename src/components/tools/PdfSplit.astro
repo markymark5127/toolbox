@@ -1,0 +1,130 @@
+<div class="card" data-pdfsplit>
+  <label class="drop" data-drop>
+    <span style="font-size:2rem" aria-hidden="true">✂️</span>
+    <strong>Choose a PDF</strong>
+    <small>nothing is uploaded</small>
+    <input type="file" accept="application/pdf,.pdf" data-input />
+  </label>
+  <div data-opts hidden style="margin-top:14px">
+    <p data-info class="note"></p>
+    <label class="field">
+      <span>Split how?</span>
+      <div class="input-wrap">
+        <select data-mode>
+          <option value="ranges">Extract these pages into one PDF</option>
+          <option value="each">Every page as its own PDF</option>
+        </select>
+      </div>
+    </label>
+    <label class="field" data-rangewrap>
+      <span>Pages</span>
+      <div class="input-wrap">
+        <input type="text" inputmode="text" placeholder="e.g. 1-3, 5, 8-" data-ranges />
+      </div>
+      <small>Use commas and dashes. “8-” means page 8 to the end.</small>
+    </label>
+    <button type="button" class="btn btn-primary btn-block" data-go>Split PDF</button>
+  </div>
+  <div data-status class="note" aria-live="polite"></div>
+  <ul class="file-list" data-out></ul>
+  <div class="btn-row" data-after hidden style="margin-top:10px">
+    <button type="button" class="btn" data-zip hidden>⬇️ Download all (ZIP)</button>
+    <button type="button" class="btn" data-clear>Start over</button>
+  </div>
+</div>
+
+<script>
+  import { bindDrop, esc, saveBlob, zipFiles, type OutFile } from '../../lib/files';
+  import { baseName, humanSize } from '../../lib/image';
+
+  document.querySelectorAll<HTMLElement>('[data-pdfsplit]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const opts = $<HTMLElement>('[data-opts]');
+    const info = $<HTMLElement>('[data-info]');
+    const mode = $<HTMLSelectElement>('[data-mode]');
+    const rangeWrap = $<HTMLElement>('[data-rangewrap]');
+    const ranges = $<HTMLInputElement>('[data-ranges]');
+    const go = $<HTMLButtonElement>('[data-go]');
+    const status = $<HTMLElement>('[data-status]');
+    const out = $<HTMLUListElement>('[data-out]');
+    const after = $<HTMLElement>('[data-after]');
+    const zip = $<HTMLButtonElement>('[data-zip]');
+    let file: File | null = null;
+    let bytes: ArrayBuffer | null = null;
+    let count = 0;
+    let outputs: OutFile[] = [];
+    const urls: string[] = [];
+
+    const reset = () => {
+      outputs = [];
+      urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      out.innerHTML = '';
+      after.hidden = true;
+    };
+
+    mode.addEventListener('change', () => (rangeWrap.hidden = mode.value === 'each'));
+
+    bindDrop($('[data-drop]'), $<HTMLInputElement>('[data-input]'), async (picked) => {
+      reset();
+      file = picked[0];
+      status.textContent = 'Reading PDF…';
+      try {
+        const { pageCount } = await import('../../lib/pdf');
+        bytes = await file.arrayBuffer();
+        count = await pageCount(bytes);
+        info.textContent = `${file.name} · ${count} page${count === 1 ? '' : 's'} · ${humanSize(file.size)}`;
+        ranges.value = count > 1 ? `1-${Math.min(count, 3)}` : '1';
+        opts.hidden = false;
+        status.textContent = '';
+      } catch (err) {
+        opts.hidden = true;
+        status.innerHTML = `<span class="alert alert-err" style="display:block">${esc((err as Error).message)}</span>`;
+      }
+    });
+
+    go.addEventListener('click', async () => {
+      if (!bytes || !file) return;
+      reset();
+      go.disabled = true;
+      try {
+        const { extractPages, parseRanges } = await import('../../lib/pdf');
+        const base = baseName(file.name);
+        if (mode.value === 'each') {
+          for (let i = 0; i < count; i++) {
+            status.textContent = `Page ${i + 1} of ${count}…`;
+            const b = await extractPages(bytes, [i]);
+            outputs.push({ name: `${base}-page-${i + 1}.pdf`, blob: new Blob([b as BlobPart], { type: 'application/pdf' }) });
+          }
+        } else {
+          const idx = parseRanges(ranges.value, count);
+          if (!idx.length) throw new Error(`Enter pages between 1 and ${count}.`);
+          const b = await extractPages(bytes, idx);
+          outputs.push({ name: `${base}-pages.pdf`, blob: new Blob([b as BlobPart], { type: 'application/pdf' }) });
+        }
+        out.innerHTML = outputs
+          .map((o) => {
+            const u = URL.createObjectURL(o.blob);
+            urls.push(u);
+            return `<li class="file-item"><span class="name">${esc(o.name)}<br><span class="meta">${humanSize(o.blob.size)}</span></span><a class="btn btn-sm" href="${u}" download="${esc(o.name)}">Save</a></li>`;
+          })
+          .join('');
+        status.textContent = `Done — ${outputs.length} file${outputs.length === 1 ? '' : 's'}.`;
+        after.hidden = false;
+        zip.hidden = outputs.length < 2;
+      } catch (err) {
+        status.innerHTML = `<span class="alert alert-err" style="display:block">${esc((err as Error).message)}</span>`;
+      }
+      go.disabled = false;
+    });
+
+    zip.addEventListener('click', async () => saveBlob({ name: 'split-pages.zip', blob: await zipFiles(outputs) }));
+    $('[data-clear]').addEventListener('click', () => {
+      reset();
+      file = null;
+      bytes = null;
+      opts.hidden = true;
+      info.textContent = '';
+      status.textContent = '';
+    });
+  });
+</script>

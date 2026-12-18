@@ -1,0 +1,24 @@
+---
+import { SITE } from '../site';
+interface Props {
+  /** AdSense ad unit slot id. Leave empty to use auto ads. */
+  slot?: string;
+}
+const { slot } = Astro.props;
+---
+
+{
+  SITE.adsenseClient && slot && (
+    <div class="ad">
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={SITE.adsenseClient}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  )
+}

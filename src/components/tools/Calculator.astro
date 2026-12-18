@@ -1,0 +1,194 @@
+---
+import type { CalcDef } from '../../tools/types';
+
+interface Props {
+  calcId: string;
+}
+const { calcId } = Astro.props;
+const mods = import.meta.glob<{ default: CalcDef }>('../../tools/calcs/*.ts', { eager: true });
+const mod = mods[`../../tools/calcs/${calcId}.ts`];
+if (!mod) throw new Error(`Missing calculator module: ${calcId}`);
+const { inputs } = mod.default;
+// Short number inputs sit two per row on phones; selects and long labels take the full width.
+const wide = (i: (typeof inputs)[number]) => i.type === 'select' || i.label.length > 20 || !!i.hint;
+---
+
+<form class="card calc" data-calc={calcId} novalidate onsubmit="return false">
+  {
+    inputs.map((i) => (
+      <label
+        class:list={['field', { wide: wide(i) }]}
+        data-field={i.id}
+        data-show-field={i.showWhen?.field}
+        data-show-in={i.showWhen?.in.join('|')}
+      >
+        <span>{i.label}</span>
+        <div class="input-wrap">
+          {i.type === 'select' ? (
+            <select name={i.id}>
+              {i.options?.map((o) => (
+                <option value={o.value} selected={String(i.default) === o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="number"
+              name={i.id}
+              inputmode="decimal"
+              value={i.default}
+              min={i.min}
+              max={i.max}
+              step={i.step ?? 'any'}
+            />
+          )}
+          {i.unit && <span class="unit">{i.unit}</span>}
+        </div>
+        {i.hint && <small>{i.hint}</small>}
+      </label>
+    ))
+  }
+  <div class="results wide" aria-live="polite" data-results></div>
+  <div class="btn-row wide" style="margin-top:12px">
+    <button type="button" class="btn btn-sm" data-share>🔗 Copy link to these numbers</button>
+    <button type="button" class="btn btn-sm" data-reset>Reset</button>
+  </div>
+</form>
+<button type="button" class="calc-sticky" data-sticky hidden aria-label="Jump to result">
+  <span data-sticky-label></span><strong data-sticky-value></strong><span aria-hidden="true">↓</span>
+</button>
+
+<script>
+  import type { CalcDef, CalcOutput, CalcValues } from '../../tools/types';
+
+  const loaders = import.meta.glob<{ default: CalcDef }>('../../tools/calcs/*.ts');
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+
+  function render(out: CalcOutput): string {
+    if (!out.ok) return `<div class="alert">${esc(out.error)}</div>`;
+    const rows = out.rows
+      .map(
+        (r) =>
+          `<div class="result-row${r.main ? ' result-main' : ''}"><span>${esc(r.label)}</span><strong>${esc(r.value)}</strong></div>` +
+          (r.note ? `<p class="note">${esc(r.note)}</p>` : ''),
+      )
+      .join('');
+    const notes = (out.notes ?? []).map((n) => `<p class="note">${esc(n)}</p>`).join('');
+    return rows + notes;
+  }
+
+  async function setup(form: HTMLFormElement) {
+    const id = form.dataset.calc!;
+    const loader = loaders[`../../tools/calcs/${id}.ts`];
+    if (!loader) return;
+    const def = (await loader()).default;
+    const results = form.querySelector('[data-results]') as HTMLElement;
+    const sticky = form.nextElementSibling as HTMLButtonElement | null;
+    let resultVisible = true;
+    let lastMain: { label: string; value: string } | null = null;
+    const syncSticky = () => {
+      if (!sticky || !sticky.matches('[data-sticky]')) return;
+      sticky.hidden = resultVisible || !lastMain;
+      if (lastMain) {
+        (sticky.querySelector('[data-sticky-label]') as HTMLElement).textContent = lastMain.label;
+        (sticky.querySelector('[data-sticky-value]') as HTMLElement).textContent = lastMain.value;
+      }
+    };
+    if (sticky && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        // Only show the bar while the result is below the screen (user is still filling in inputs).
+        resultVisible = e.isIntersecting || e.boundingClientRect.top < 0;
+        syncSticky();
+      }).observe(results);
+      sticky.addEventListener('click', () => results.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    }
+    const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select'));
+    const defaults = new Map(controls.map((c) => [c.name, c.value]));
+
+    // Prefill from URL (?w=180&units=metric) so results can be shared/bookmarked.
+    const params = new URLSearchParams(location.search);
+    for (const c of controls) {
+      const p = params.get(c.name);
+      if (p !== null) c.value = p;
+    }
+
+    const values = (): CalcValues => {
+      const v: CalcValues = {};
+      for (const c of controls) v[c.name] = c.value;
+      return v;
+    };
+
+    const applyVisibility = (v: CalcValues) => {
+      form.querySelectorAll<HTMLElement>('[data-show-field]').forEach((el) => {
+        const field = el.dataset.showField!;
+        const allowed = (el.dataset.showIn || '').split('|');
+        el.hidden = !allowed.includes(String(v[field]));
+      });
+    };
+
+    let timer = 0;
+    const update = () => {
+      const v = values();
+      applyVisibility(v);
+      try {
+        const out = def.compute(v);
+        results.innerHTML = render(out);
+        const m = out.ok ? out.rows.find((r) => r.main) : undefined;
+        lastMain = m ? { label: m.label, value: m.value } : null;
+      } catch {
+        results.innerHTML = render({ ok: false, error: 'Something went wrong — check your numbers.' });
+        lastMain = null;
+      }
+      syncSticky();
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const q = new URLSearchParams();
+        for (const c of controls) {
+          const visible = !(c.closest('[data-field]') as HTMLElement | null)?.hidden;
+          if (visible && c.value !== defaults.get(c.name)) q.set(c.name, c.value);
+        }
+        const qs = q.toString();
+        history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : ''));
+        try {
+          localStorage.setItem(`tb:calc:${id}`, JSON.stringify(v));
+        } catch {}
+      }, 400);
+    };
+
+    // If no URL params, restore the user's last inputs for this calculator.
+    if (![...params.keys()].length) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(`tb:calc:${id}`) || 'null');
+        if (saved) for (const c of controls) if (saved[c.name] !== undefined) c.value = String(saved[c.name]);
+      } catch {}
+    }
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.querySelector('[data-reset]')?.addEventListener('click', () => {
+      for (const c of controls) c.value = defaults.get(c.name) ?? '';
+      try {
+        localStorage.removeItem(`tb:calc:${id}`);
+      } catch {}
+      update();
+    });
+    form.querySelector('[data-share]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const url = location.href;
+      try {
+        if (navigator.share) await navigator.share({ title: document.title, url });
+        else {
+          await navigator.clipboard.writeText(url);
+          btn.textContent = '✓ Link copied';
+          setTimeout(() => (btn.textContent = '🔗 Copy link to these numbers'), 2000);
+        }
+      } catch {}
+    });
+    update();
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-calc]').forEach(setup);
+</script>

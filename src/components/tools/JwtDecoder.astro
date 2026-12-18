@@ -1,0 +1,39 @@
+<div class="card" data-jwt>
+  <label class="field">
+    <span>JWT</span>
+    <textarea data-in spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="eyJhbGciOi..." style="min-height:120px"></textarea>
+    <small>Decoded locally. The signature is not verified.</small>
+  </label>
+  <div data-out aria-live="polite"></div>
+</div>
+
+<script>
+  import { decodeJwt } from '../../lib/dev';
+  import { esc } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-jwt]').forEach((root) => {
+    const input = root.querySelector('[data-in]') as HTMLTextAreaElement;
+    const out = root.querySelector('[data-out]') as HTMLElement;
+    const pre = (o: unknown) =>
+      `<pre style="white-space:pre-wrap;word-break:break-word;background:var(--surface-2);padding:12px;border-radius:10px;font-size:14px;margin:0">${esc(JSON.stringify(o, null, 2))}</pre>`;
+    const run = () => {
+      if (!input.value.trim()) return (out.innerHTML = '');
+      try {
+        const d = decodeJwt(input.value);
+        const status =
+          d.expired === null
+            ? ''
+            : d.expired
+              ? '<div class="alert alert-err">This token has expired.</div>'
+              : '<div class="alert" style="background:var(--brand-soft);color:var(--text)">Not expired.</div>';
+        const dates = d.dates
+          .map((x) => `<div class="result-row"><span>${x.claim}</span><strong>${esc(new Date(x.iso).toLocaleString())} · ${esc(x.relative)}</strong></div>`)
+          .join('');
+        out.innerHTML = `${status}<h3 style="margin-top:14px">Header</h3>${pre(d.header)}<h3 style="margin-top:14px">Payload</h3>${pre(d.payload)}${dates ? `<h3 style="margin-top:14px">Dates</h3><div class="results" style="margin-top:0">${dates}</div>` : ''}`;
+      } catch (e) {
+        out.innerHTML = `<div class="alert alert-err">${esc((e as Error).message)}</div>`;
+      }
+    };
+    input.addEventListener('input', run);
+  });
+</script>

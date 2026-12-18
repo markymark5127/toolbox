@@ -1,0 +1,72 @@
+---
+import { SITE } from '../site';
+---
+
+<div class="install" id="install" hidden role="dialog" aria-label="Add to home screen">
+  <img src="/icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px" />
+  <p id="install-text">Add {SITE.name} to your home screen for one-tap access — works offline too.</p>
+  <button class="btn btn-primary btn-sm" id="install-go" hidden>Add</button>
+  <button class="icon-btn" id="install-close" aria-label="Dismiss">✕</button>
+</div>
+
+<script>
+  const KEY = 'tb:install-dismissed';
+  const VISITS = 'tb:visits';
+  const el = document.getElementById('install') as HTMLElement;
+  const go = document.getElementById('install-go') as HTMLButtonElement;
+  const text = document.getElementById('install-text') as HTMLElement;
+  const close = document.getElementById('install-close') as HTMLButtonElement;
+
+  const store = {
+    get: (k: string) => {
+      try {
+        return localStorage.getItem(k);
+      } catch {
+        return null;
+      }
+    },
+    set: (k: string, v: string) => {
+      try {
+        localStorage.setItem(k, v);
+      } catch {}
+    },
+  };
+
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+  const visits = Number(store.get(VISITS) || '0') + 1;
+  store.set(VISITS, String(visits));
+  // Only nudge returning visitors, never in the installed app, and not after dismissal.
+  const eligible = !standalone && !store.get(KEY) && visits >= 2;
+
+  let deferred: any = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    if (eligible) {
+      go.hidden = false;
+      el.hidden = false;
+    }
+  });
+
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) && !(window as any).MSStream;
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  if (eligible && isIOS && isSafari) {
+    text.textContent = 'Add to your home screen: tap the Share button, then “Add to Home Screen”.';
+    el.hidden = false;
+  }
+
+  go.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice.catch(() => null);
+    deferred = null;
+    el.hidden = true;
+    store.set(KEY, '1');
+  });
+  close.addEventListener('click', () => {
+    el.hidden = true;
+    store.set(KEY, '1');
+  });
+</script>
