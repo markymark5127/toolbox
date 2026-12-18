@@ -21,8 +21,10 @@ const schema = [
 ---
 
 <Base title={`${SITE.name} — Free Tools for Images, PDFs, Health & Money`} description={SITE.description} schema={schema}>
-  <h1>Free tools, right on your phone</h1>
-  <p class="lede">{SITE.tagline} {TOOLS.length} tools and counting.</p>
+  <div class="hero">
+    <h1>Free tools, right on your phone</h1>
+    <p class="lede">{SITE.tagline} {TOOLS.length} tools and counting.</p>
+  </div>
 
   <div class="search" id="search">
     <label class="sr-only" for="q">Search tools</label>

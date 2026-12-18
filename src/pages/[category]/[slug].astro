@@ -59,6 +59,8 @@ const schema = [
 ---
 
 <Base title={tool.title} description={tool.description} schema={schema}>
+  <div class="tool-layout">
+  <div class="tool-main">
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> › <a href={`/${cat.id}/`}>{cat.name}</a>
   </nav>
@@ -68,7 +70,9 @@ const schema = [
   <ToolRenderer tool={tool} />
 
   <AdSlot />
+  </div>
 
+  <div class="tool-side">
   <div class="content">
     <section class="section">
       <h2>How to use</h2>
@@ -117,6 +121,8 @@ const schema = [
       </section>
     )
   }
+  </div>
+  </div>
 
   <script define:vars={{ slug: tool.slug }}>
     try {

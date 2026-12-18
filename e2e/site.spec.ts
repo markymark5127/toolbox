@@ -127,3 +127,15 @@ test('PWA basics are served', async ({ request }) => {
   expect((await request.get('/robots.txt')).ok()).toBe(true);
   expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
 });
+
+test('fits folded cover screens (280px wide) without sideways scrolling', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const ctx = await browser.newContext({ viewport: { width: 280, height: 653 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  for (const path of ['/', ...TOOLS.map(toolUrl)]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${path} overflow at 280px`).toBeLessThanOrEqual(1);
+  }
+  await ctx.close();
+});

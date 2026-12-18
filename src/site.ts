@@ -4,7 +4,7 @@ export const SITE = {
   tagline: 'Free tools that run on your phone. No sign-up, no uploads.',
   description:
     'Free, fast tools for images, PDFs, health, money, home projects, gaming and code. Everything runs in your browser — no account, and your files never leave your device.',
-  themeColor: '#2563eb',
+  themeColor: '#f4f6fc',
   // AdSense publisher id. Turns on the ad script (auto ads) and /ads.txt.
   // A PUBLIC_ADSENSE_CLIENT build variable overrides it; set it to "off" to disable ads.
   adsenseClient: ((v) => (v === 'off' ? undefined : v))(

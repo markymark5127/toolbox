@@ -12,8 +12,7 @@ export const GET: APIRoute = () =>
         start_url: '/?source=pwa',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#f6f7fb',
+        background_color: '#f4f6fc',
         theme_color: SITE.themeColor,
         categories: ['utilities', 'productivity'],
         icons: [
