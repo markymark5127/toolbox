@@ -1,4 +1,4 @@
-# Toolbox — instructions for Claude
+# Tap the Tool (tapthetool.com) — instructions for Claude
 
 A free, mobile-first PWA of small tools (images, PDFs, health, money, home & DIY, gaming, dev).
 **No accounts, no backend, no uploads.** Every tool runs entirely in the browser. Ads pay for it.

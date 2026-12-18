@@ -1,4 +1,4 @@
-# Toolbox
+# Tap the Tool (tapthetool.com)
 
 Free, mobile-first tools that run entirely in the browser — no sign-up, no uploads. Installable as a PWA (Add to Home Screen) and works offline for tools you've opened.
 
@@ -44,7 +44,7 @@ Every push to `main` redeploys automatically; pull requests get preview URLs.
 ## Turning on ads
 
 1. Apply to Google AdSense with the live site (privacy and terms pages are already included).
-2. Once approved, set `PUBLIC_ADSENSE_CLIENT` in Cloudflare and redeploy. Auto ads work immediately; for placed units, create a unit in AdSense and pass its id to `<AdSlot slot="…" />` on the tool page.
+2. Once approved, paste your `ca-pub-…` id into `adsenseClient` in `src/site.ts` (or set `PUBLIC_ADSENSE_CLIENT` as a **build** variable) and redeploy. This turns on the ad script and fills in `/ads.txt`. Auto ads work immediately; for placed units, create a unit in AdSense and pass its id to `<AdSlot slot="…" />` on the tool page.
 3. In AdSense → **Privacy & messaging**, turn on the European regulations (GDPR) consent message. It only shows to EU/UK visitors.
 4. Later, as traffic grows: Mediavine Journey (from ~1K sessions/month), then Raptive (25K pageviews).
 
