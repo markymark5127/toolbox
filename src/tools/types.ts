@@ -20,7 +20,8 @@ export type ToolKind =
   | { type: 'pdf-split' }
   | { type: 'json-format' }
   | { type: 'base64' }
-  | { type: 'jwt-decode' };
+  | { type: 'jwt-decode' }
+  | { type: 'unix-timestamp' };
 
 export interface Tool {
   slug: string;

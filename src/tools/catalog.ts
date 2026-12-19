@@ -389,7 +389,49 @@ const devTools: Tool[] = [
     about: ['A JWT is three Base64URL parts separated by dots: header, payload and signature. This tool decodes the first two; it does not verify the signature.'],
     faq: [{ q: 'Is it safe to paste a real token?', a: 'Decoding happens locally and nothing is sent. Still, treat live tokens like passwords and avoid pasting them into tools you don’t trust.' }],
     keywords: ['json web token', 'oauth', 'bearer', 'decode'],
-    related: ['base64', 'json-formatter'],
+    related: ['base64', 'json-formatter', 'unix-timestamp'],
+  },
+  {
+    slug: 'unix-timestamp',
+    category: 'dev',
+    name: 'Unix Timestamp Converter',
+    title: 'Unix Timestamp Converter — Epoch to Date & Back',
+    description:
+      'Convert a Unix timestamp to a readable date in your time zone and UTC, or a date to epoch time. Detects seconds, milliseconds, µs and ns.',
+    lede: 'Turn epoch time into a real date, or a date into a timestamp.',
+    emoji: '⏱️',
+    kind: { type: 'unix-timestamp' },
+    howTo: [
+      'Paste a timestamp into “Timestamp → date”. The unit (seconds, milliseconds, microseconds or nanoseconds) is detected from its length.',
+      'Read the date in your time zone, in UTC, as ISO 8601 and as “how long ago”.',
+      'To go the other way, pick a date and time under “Date → timestamp” and choose whether it’s your local time or UTC.',
+      'Tap Copy next to any value, or copy the page link to share a timestamp you typed.',
+    ],
+    about: [
+      'A Unix timestamp (also called epoch time or POSIX time) is the number of seconds since 00:00:00 UTC on 1 January 1970, not counting leap seconds. It’s the same everywhere in the world at a given moment, which is why databases, APIs and log files use it: the time zone is only applied when you turn it back into a date.',
+      'Different systems count in different units. Most Unix tools and PHP use seconds (10 digits today, such as 1700000000). JavaScript’s <code>Date.now()</code> and Java use milliseconds (13 digits). Some databases and tracing tools use microseconds (16 digits) or nanoseconds (19 digits). This converter guesses the unit from the size of the number — up to 11 digits is read as seconds — and you can override it with the Unit menu.',
+      'Worked example: 1,700,000,000 seconds is 19,675 whole days plus 80,000 seconds. Day 19,675 after 1 Jan 1970 is 14 November 2023, and 80,000 seconds is 22:13:20, so the timestamp is 2023-11-14 22:13:20 UTC. Negative timestamps count back before 1970: −86,400 is 31 December 1969.',
+    ],
+    faq: [
+      {
+        q: 'What is the Year 2038 problem?',
+        a: 'Systems that store the timestamp as a signed 32-bit number run out at 2,147,483,647 seconds, which is 03:14:07 UTC on 19 January 2038. One second later the number wraps negative and reads as 1901. Modern systems use 64-bit timestamps, which last for billions of years.',
+      },
+      {
+        q: 'Why is my timestamp off by several hours?',
+        a: 'The timestamp itself has no time zone. If a date looks hours off, it was usually read as local time when it should have been UTC, or the other way round. Check the UTC row, and use the Time zone menu when converting a date to a timestamp.',
+      },
+      {
+        q: 'Why does my date come out in 1970 or far in the future?',
+        a: 'The unit is wrong. A milliseconds value read as seconds lands thousands of years in the future, and a seconds value read as milliseconds lands in January 1970. Set the Unit menu to the unit your system uses.',
+      },
+      {
+        q: 'Does Unix time include leap seconds?',
+        a: 'No. Every Unix day is exactly 86,400 seconds, so a leap second is not counted separately. For everyday dates this makes no difference.',
+      },
+    ],
+    keywords: ['epoch', 'unix time', 'posix', 'timestamp', 'date', 'utc', 'milliseconds', 'convert time', 'iso 8601'],
+    related: ['jwt-decoder', 'json-formatter'],
   },
 ];
 

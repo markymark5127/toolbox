@@ -1,0 +1,234 @@
+<div class="ts" data-ts>
+  <section class="card" aria-labelledby="ts-now-h">
+    <h2 id="ts-now-h" class="ts-h">Current Unix time</h2>
+    <div class="result-row result-main ts-now">
+      <span>Seconds since 1 Jan 1970 UTC</span>
+      <strong data-now>—</strong>
+    </div>
+    <div class="btn-row" style="margin-top:12px">
+      <button type="button" class="btn" data-copy-now>Copy</button>
+      <button type="button" class="btn" data-pause aria-pressed="false">Pause</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ts-to-date-h">
+    <h2 id="ts-to-date-h" class="ts-h">Timestamp → date</h2>
+    <div class="grid-2 ts-grid">
+      <label class="field ts-wide">
+        <span>Unix timestamp</span>
+        <div class="input-wrap">
+          <input type="text" data-ts-in inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1700000000" />
+        </div>
+        <small>Seconds, milliseconds, microseconds or nanoseconds.</small>
+      </label>
+      <label class="field">
+        <span>Unit</span>
+        <div class="input-wrap">
+          <select data-ts-unit>
+            <option value="auto" selected>Auto-detect</option>
+            <option value="seconds">Seconds</option>
+            <option value="milliseconds">Milliseconds</option>
+            <option value="microseconds">Microseconds</option>
+            <option value="nanoseconds">Nanoseconds</option>
+          </select>
+        </div>
+      </label>
+      <div class="field ts-now-btn">
+        <span aria-hidden="true">&nbsp;</span>
+        <button type="button" class="btn btn-block" data-ts-fill>Use current time</button>
+      </div>
+    </div>
+    <div class="results" aria-live="polite" data-ts-out></div>
+  </section>
+
+  <section class="card" aria-labelledby="ts-to-ts-h">
+    <h2 id="ts-to-ts-h" class="ts-h">Date → timestamp</h2>
+    <div class="grid-2 ts-grid">
+      <label class="field ts-wide">
+        <span>Date and time</span>
+        <div class="input-wrap">
+          <input type="datetime-local" step="1" data-dt-in />
+        </div>
+      </label>
+      <label class="field ts-wide">
+        <span>Time zone</span>
+        <div class="input-wrap">
+          <select data-dt-zone>
+            <option value="local" selected data-local-label>Your time zone</option>
+            <option value="utc">UTC</option>
+          </select>
+        </div>
+      </label>
+    </div>
+    <div class="results" aria-live="polite" data-dt-out></div>
+  </section>
+  <div data-msg aria-live="polite"></div>
+</div>
+
+<script>
+  import { dateTimeToMs, parseTimestamp, relativeTime, type TsUnit } from '../../lib/time';
+  import { esc } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-ts]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const nowEl = $('[data-now]');
+    const pause = $<HTMLButtonElement>('[data-pause]');
+    const tsIn = $<HTMLInputElement>('[data-ts-in]');
+    const tsUnit = $<HTMLSelectElement>('[data-ts-unit]');
+    const tsOut = $('[data-ts-out]');
+    const dtIn = $<HTMLInputElement>('[data-dt-in]');
+    const dtZone = $<HTMLSelectElement>('[data-dt-zone]');
+    const dtOut = $('[data-dt-out]');
+    const msg = $('[data-msg]');
+
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local time';
+    ($('[data-local-label]') as HTMLOptionElement).textContent = `Your time zone (${tz})`;
+
+    const row = (label: string, value: string, copy = false) =>
+      copy
+        ? `<div class="result-row ts-copy-row"><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>` +
+          `<button type="button" class="btn btn-sm" data-copy="${esc(value)}" aria-label="Copy ${esc(label)}">Copy</button></div>`
+        : `<div class="result-row"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
+    const full = (d: Date, timeZone?: string) =>
+      d.toLocaleString(undefined, { timeZone, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+    const err = (m: string) => `<div class="alert alert-err">${esc(m)}</div>`;
+
+    // Live clock
+    let paused = false;
+    const tick = () => {
+      if (!paused) nowEl.textContent = String(Math.floor(Date.now() / 1000));
+    };
+    tick();
+    setInterval(tick, 250);
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      pause.textContent = paused ? 'Resume' : 'Pause';
+      pause.setAttribute('aria-pressed', String(paused));
+      tick();
+    });
+
+    // Timestamp → date
+    const showTs = (updateUrl = false) => {
+      const v = tsIn.value;
+      if (!v.trim()) return (tsOut.innerHTML = '');
+      try {
+        const { ms, unit } = parseTimestamp(v, tsUnit.value as TsUnit | 'auto');
+        const d = new Date(ms);
+        const how = tsUnit.value === 'auto' ? `Read as ${unit}` : `In ${unit}`;
+        tsOut.innerHTML =
+          `<div class="result-row result-main"><span>${esc(tz)}</span><strong>${esc(full(d))}</strong></div>` +
+          row('UTC', full(d, 'UTC')) +
+          row('ISO 8601 (UTC)', d.toISOString(), true) +
+          row('Relative', relativeTime(ms, Date.now())) +
+          row('Seconds', String(Math.floor(ms / 1000)), true) +
+          row('Milliseconds', String(Math.round(ms)), true) +
+          `<p class="note">${esc(how)}.</p>`;
+        if (updateUrl) history.replaceState(null, '', `?ts=${encodeURIComponent(v.trim())}`);
+      } catch (e) {
+        tsOut.innerHTML = err((e as Error).message);
+      }
+    };
+
+    // Date → timestamp
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const localValue = (d: Date) =>
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const showDt = () => {
+      if (!dtIn.value) return (dtOut.innerHTML = '');
+      try {
+        const ms = dateTimeToMs(dtIn.value, dtZone.value as 'utc' | 'local');
+        dtOut.innerHTML =
+          `<div class="result-row result-main"><span>Unix timestamp (seconds)</span><strong>${Math.floor(ms / 1000)}</strong></div>` +
+          row('Milliseconds', String(ms), true) +
+          row('ISO 8601 (UTC)', new Date(ms).toISOString(), true) +
+          `<div class="btn-row" style="margin-top:4px"><button type="button" class="btn" data-copy="${Math.floor(ms / 1000)}">Copy seconds</button></div>`;
+      } catch (e) {
+        dtOut.innerHTML = err((e as Error).message);
+      }
+    };
+
+    tsIn.addEventListener('input', () => showTs(true));
+    tsUnit.addEventListener('change', () => showTs(true));
+    $('[data-ts-fill]').addEventListener('click', () => {
+      tsIn.value = String(Math.floor(Date.now() / 1000));
+      tsUnit.value = 'auto';
+      showTs();
+    });
+    dtIn.addEventListener('input', showDt);
+    dtIn.addEventListener('change', showDt);
+    dtZone.addEventListener('change', showDt);
+
+    const copy = async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        msg.innerHTML = '<div class="alert">Copied.</div>';
+      } catch {
+        msg.innerHTML = err('Couldn’t copy — select the number and copy it by hand.');
+      }
+      setTimeout(() => (msg.innerHTML = ''), 1500);
+    };
+    $('[data-copy-now]').addEventListener('click', () => copy(nowEl.textContent || ''));
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+      if (b) copy(b.dataset.copy || '');
+    });
+
+    // Start with something useful: a timestamp from the link, or now.
+    const fromUrl = new URLSearchParams(location.search).get('ts');
+    tsIn.value = fromUrl ?? String(Math.floor(Date.now() / 1000));
+    dtIn.value = localValue(new Date());
+    showTs();
+    showDt();
+  });
+</script>
+
+<style>
+  .ts {
+    display: grid;
+    gap: 14px;
+  }
+  .ts-h {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  .ts-now strong {
+    font-size: 2rem;
+  }
+  .ts-grid {
+    align-items: start;
+  }
+  .ts-wide {
+    grid-column: 1 / -1;
+  }
+  .ts-now-btn > span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.93rem;
+  }
+  .ts :global(.ts-copy-row) {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ts :global(.ts-copy-row > div) {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ts :global(.ts-copy-row strong) {
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+  }
+  .ts :global(.ts-copy-row .btn) {
+    flex: none;
+    min-height: var(--tap);
+  }
+  @media (max-width: 380px) {
+    .ts-grid {
+      grid-template-columns: 1fr;
+    }
+    .ts-now-btn > span {
+      display: none;
+    }
+  }
+</style>
