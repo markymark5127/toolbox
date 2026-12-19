@@ -1,4 +1,5 @@
 ---
+import EpubCleaner from './tools/EpubCleaner.astro';
 import type { Tool } from '../tools/types';
 import Calculator from './tools/Calculator.astro';
 import ImageConverter from './tools/ImageConverter.astro';
@@ -23,3 +24,4 @@ const { kind } = Astro.props.tool;
 {kind.type === 'base64' && <Base64Tool />}
 {kind.type === 'jwt-decode' && <JwtDecoder />}
 {kind.type === 'unix-timestamp' && <UnixTimestamp />}
+{kind.type === 'epub-clean' && <EpubCleaner />}

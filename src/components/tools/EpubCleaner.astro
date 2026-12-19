@@ -1,0 +1,78 @@
+<div class="card" data-epub>
+  <label class="drop">
+    <span style="font-size:2rem" aria-hidden="true">📖</span>
+    <strong>Choose EPUB books</strong>
+    <small>Scan on this device · 64 MiB per book</small>
+    <input type="file" accept=".epub,application/epub+zip" multiple />
+  </label>
+  <div aria-live="polite" class="note"></div>
+  <div data-results></div>
+  <button type="button" class="btn" hidden>Clear results</button>
+</div>
+
+<style>
+  [data-epub] { overflow-wrap: anywhere; }
+  [data-results] :global(section) { padding: 1rem 0; border-top: 1px solid #8885; }
+  [data-results] :global(ul) { max-height: 12rem; overflow: auto; padding-left: 1.3rem; }
+</style>
+
+<script>
+  import { bindDrop, saveBlob } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-epub]').forEach(root => {
+    const input = root.querySelector('input')!;
+    const status = root.querySelector('.note')!;
+    const results = root.querySelector('[data-results]')!;
+    const clear = root.querySelector('button')!;
+    clear.onclick = () => {
+      results.replaceChildren();
+      status.textContent = '';
+      clear.hidden = true;
+    };
+    bindDrop(root.querySelector('label')!, input, async files => {
+      if (input.disabled) return;
+      clear.click();
+      input.disabled = true;
+      let ready = 0;
+      for (const [i, file] of files.entries()) {
+        status.textContent = `Scanning book ${i + 1} of ${files.length}…`;
+        const row = document.createElement('section');
+        results.append(row);
+        const title = document.createElement('strong');
+        title.textContent = file.name;
+        row.append(title);
+        const summary = document.createElement('p');
+        row.append(summary);
+        try {
+          if (!/\.epub$/i.test(file.name)) throw new Error('Choose a file ending in .epub.');
+          if (file.size > 64 * 1024 ** 2) throw new Error('Book exceeds 64 MiB.');
+          const { cleanEpub } = await import('../../lib/epub');
+          const { bytes, changes } = cleanEpub(new Uint8Array(await file.arrayBuffer()));
+          summary.textContent = changes.length ? 'Rebuilt EPUB archive and repaired markup.' : 'Rebuilt EPUB archive. No markup repairs needed.';
+          if (changes.length) {
+            const list = document.createElement('ul');
+            for (const change of changes) {
+              const li = document.createElement('li');
+              li.textContent = change;
+              list.append(li);
+            }
+            row.append(list);
+          }
+          const blob = new Blob([new Uint8Array(bytes)], { type: 'application/epub+zip' });
+          const name = file.name.replace(/\.epub$/i, '-cleaned.epub');
+          const download = document.createElement('button');
+          download.className = 'btn btn-primary';
+          download.textContent = 'Download cleaned EPUB';
+          download.onclick = () => saveBlob({ name, blob });
+          row.append(download);
+          ready++;
+        } catch (error) {
+          summary.textContent = 'Skipped. ' + (error instanceof Error ? error.message : 'Unable to read EPUB.');
+        }
+      }
+      status.textContent = `${ready} of ${files.length} ready to download.`;
+      input.disabled = false;
+      clear.hidden = false;
+    });
+  });
+</script>
