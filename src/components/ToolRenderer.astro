@@ -7,6 +7,7 @@ import PdfSplit from './tools/PdfSplit.astro';
 import JsonFormatter from './tools/JsonFormatter.astro';
 import Base64Tool from './tools/Base64Tool.astro';
 import JwtDecoder from './tools/JwtDecoder.astro';
+import UnixTimestamp from './tools/UnixTimestamp.astro';
 
 interface Props {
   tool: Tool;
@@ -21,3 +22,4 @@ const { kind } = Astro.props.tool;
 {kind.type === 'json-format' && <JsonFormatter />}
 {kind.type === 'base64' && <Base64Tool />}
 {kind.type === 'jwt-decode' && <JwtDecoder />}
+{kind.type === 'unix-timestamp' && <UnixTimestamp />}

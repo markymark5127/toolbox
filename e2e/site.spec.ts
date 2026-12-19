@@ -117,6 +117,35 @@ test('dev tools work', async ({ page }) => {
   await expect(page.locator('[data-out]')).toHaveValue('aGVsbG8g8J+Riw==');
 });
 
+test.describe('unix timestamp converter', () => {
+  test.use({ timezoneId: 'America/New_York' });
+  test('converts both ways and reads ?ts= links', async ({ page }) => {
+    await page.goto('/dev/unix-timestamp/');
+    await expect(page.locator('[data-now]')).toHaveText(/^\d{10}$/);
+    const out = page.locator('[data-ts-out]');
+    await expect(out).toContainText('UTC'); // starts filled in with the current time
+
+    await page.fill('[data-ts-in]', '1700000000');
+    await expect(out).toContainText('2023-11-14T22:13:20.000Z');
+    await expect(out).toContainText('Read as seconds');
+    await expect(page).toHaveURL(/\?ts=1700000000$/);
+    await page.fill('[data-ts-in]', 'abc');
+    await expect(out.locator('.alert-err')).toBeVisible();
+
+    // 17:13:20 in New York (EST, UTC−5) is 22:13:20 UTC.
+    const dt = page.locator('[data-dt-out] .result-main');
+    await page.fill('[data-dt-in]', '2023-11-14T17:13:20');
+    await expect(dt).toContainText('1700000000');
+    await page.fill('[data-dt-in]', '2023-11-14T22:13:20');
+    await page.selectOption('[data-dt-zone]', 'utc');
+    await expect(dt).toContainText('1700000000');
+
+    await page.goto('/dev/unix-timestamp/?ts=1700000000123');
+    await expect(out).toContainText('Read as milliseconds');
+    await expect(out).toContainText('2023-11-14T22:13:20.123Z');
+  });
+});
+
 test('PWA basics are served', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest.display).toBe('standalone');

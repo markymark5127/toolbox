@@ -27,7 +27,6 @@ Demand/Winnable start as estimates — replace with keyword data (volume, diffic
 | Regex tester | dev | 3 | 2 | 3 | 2 | 9.0 | |
 | Cron expression explainer | dev | 2 | 3 | 3 | 2 | 9.0 | |
 | UUID generator | dev | 3 | 2 | 3 | 1 | 18.0 | |
-| Unix timestamp converter | dev | 3 | 3 | 3 | 1 | 27.0 | |
 | Image to Base64 | dev | 2 | 3 | 3 | 1 | 18.0 | |
 | Crop image | image | 4 | 2 | 2 | 3 | 5.3 | Touch-friendly crop UI |
 | Rotate / flip image | image | 3 | 3 | 2 | 2 | 9.0 | |
@@ -43,3 +42,4 @@ Demand/Winnable start as estimates — replace with keyword data (volume, diffic
 ## Shipped
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).
+- 2026-12-18 — Unix timestamp converter (dev): epoch ↔ date, auto-detects s/ms/µs/ns, local + UTC (score 27.0).
