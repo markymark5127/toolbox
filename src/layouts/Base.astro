@@ -54,6 +54,7 @@ const ogImage = new URL('/icons/og.png', Astro.site).href;
           async
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`}
           crossorigin="anonymous"
+          onerror="document.documentElement.classList.add('ads-blocked')"
         />
       )
     }
