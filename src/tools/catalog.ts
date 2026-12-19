@@ -75,20 +75,22 @@ const pdfTools: Tool[] = [
     lede: 'Check your books for common Send to Kindle problems and save repaired copies. Your originals stay untouched.',
     emoji: '📖',
     kind: { type: 'epub-clean' },
-    keywords: ['ebook', 'send to kindle', 'mobi7', 'fix epub', 'repair'],
+    keywords: ['ebook', 'send to kindle', 'e999', 'kindle epub fix', 'mobi7', 'fix epub', 'repair', 'encoding'],
     howTo: [
       'Choose one or more DRM-free EPUB books. Scanning starts automatically.',
       'Review the changes or error message for each book.',
       'Download the cleaned copies and submit them through Send to Kindle.',
     ],
     about: [
-      'An EPUB is a ZIP archive. Its first entry should be an uncompressed mimetype file. This tool rebuilds that structure and checks the package, reading order and local resources.',
-      'The cleaner removes legacy Amazon mobi7 markers and invalid control characters. It repairs stray ampersands and common HTML entities in XML while keeping chapter text, styles and images. It stops if it cannot read the result safely.',
+      'Send to Kindle rejects or garbles many EPUBs that open fine elsewhere. The usual causes: chapters with no UTF-8 declaration (Amazon then reads them as Latin-1, so quotes and accents turn into junk), a missing or invalid book language (error E999), images with no source, links to a chapter\'s body ID, and a ZIP that doesn\'t start with an uncompressed mimetype file.',
+      'This cleaner fixes all of those. It also converts Windows-1252 and other legacy text to UTF-8, repairs HTML entities and stray ampersands, removes leftover mobi7 markers, manifest and reading-order entries that point at missing files, and Mac or Windows junk files. Embedded fonts hidden with standard font obfuscation are restored so the book no longer looks encrypted.',
+      'Every change is listed for each book, and anything it can\'t safely fix (DRM, chapters with broken markup it can\'t repair) is reported instead of guessed at.',
     ],
     faq: [
-      { q: 'Will every book work on Kindle?', a: 'Amazon performs its own conversion. A clean scan cannot guarantee acceptance. Missing chapters, unsupported layouts and broken links may still need an ebook editor.' },
-      { q: 'Why did my book get skipped?', a: 'Encrypted or signed books, including some with obfuscated fonts, are skipped. For browser memory limits, each book must fit within 64 MiB compressed and 128 MiB unpacked.' },
-      { q: 'Does this convert to AZW3?', a: 'The download stays in EPUB format for Send to Kindle. It does not convert the book for USB transfer.' },
+      { q: 'Will every book work on Kindle?', a: 'This fixes the problems that most often make Send to Kindle fail, but Amazon runs its own conversion and can still reject a book for reasons outside the file, such as size or account limits. Complex layouts may still need an ebook editor.' },
+      { q: 'What does the language setting do?', a: 'It is only used when a book has no language or an invalid one, which causes the E999 error. Books that already have a proper language keep it.' },
+      { q: 'Why did my book get skipped?', a: 'DRM-protected books can\'t be repaired. Font obfuscation alone is fine and gets fixed. Each book must be under 64 MB, or 128 MB once unpacked, to fit in phone memory.' },
+      { q: 'Does this convert to AZW3 or MOBI?', a: 'No. The download stays an EPUB, which is what Send to Kindle wants. Amazon converts it when you send it.' },
     ],
   },
   {
