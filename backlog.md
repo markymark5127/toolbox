@@ -31,8 +31,7 @@ Demand/Winnable start as estimates — replace with keyword data (volume, diffic
 | Crop image | image | 4 | 2 | 2 | 3 | 5.3 | Touch-friendly crop UI |
 | Rotate / flip image | image | 3 | 3 | 2 | 2 | 9.0 | |
 | Remove EXIF / location data | image | 3 | 4 | 2 | 2 | 12.0 | Privacy angle fits the brand |
-| Trim video / video to GIF | video | 4 | 2 | 2 | 4 | 4.0 | ffmpeg.wasm (~30 MB), new category |
-| Extract audio from video | video | 3 | 3 | 2 | 4 | 4.5 | |
+| Video to GIF | video | 4 | 2 | 2 | 3 | 5.3 | Mediabunny decode + gif encoder |
 
 ## Recurring maintenance
 
@@ -40,6 +39,7 @@ Demand/Winnable start as estimates — replace with keyword data (volume, diffic
 - **Quarterly:** `npm outdated`, update dependencies, run full tests.
 
 ## Shipped
+- 2026-12-19 — Audio & Video category: Video to MP3 (MP3/WAV/M4A, optional section), Trim Video & Audio (fast copy or exact cut), Video Converter (MP4/WebM/MOV). Mediabunny + WebCodecs instead of ffmpeg.wasm (its 31 MB core is over Cloudflare's 25 MiB asset limit). Files only — no URL downloading (YouTube ToS / AdSense policy).
 - 2026-12-18 — EPUB Cleaner for Kindle
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).
