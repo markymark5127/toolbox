@@ -67,6 +67,31 @@ const imageTools: Tool[] = [
 
 const pdfTools: Tool[] = [
   {
+    slug: 'epub-cleaner',
+    category: 'pdf',
+    name: 'EPUB Cleaner for Kindle',
+    title: 'EPUB Cleaner for Kindle — Repair EPUB Files Privately',
+    description: 'Fix common EPUB errors before using Send to Kindle. Scan multiple books, review the repairs and save separate copies without uploading your files.',
+    lede: 'Check your books for common Send to Kindle problems and save repaired copies. Your originals stay untouched.',
+    emoji: '📖',
+    kind: { type: 'epub-clean' },
+    keywords: ['ebook', 'send to kindle', 'mobi7', 'fix epub', 'repair'],
+    howTo: [
+      'Choose one or more DRM-free EPUB books. Scanning starts automatically.',
+      'Review the changes or error message for each book.',
+      'Download the cleaned copies and submit them through Send to Kindle.',
+    ],
+    about: [
+      'An EPUB is a ZIP archive. Its first entry should be an uncompressed mimetype file. This tool rebuilds that structure and checks the package, reading order and local resources.',
+      'The cleaner removes legacy Amazon mobi7 markers and invalid control characters. It repairs stray ampersands and common HTML entities in XML while keeping chapter text, styles and images. It stops if it cannot read the result safely.',
+    ],
+    faq: [
+      { q: 'Will every book work on Kindle?', a: 'Amazon performs its own conversion. A clean scan cannot guarantee acceptance. Missing chapters, unsupported layouts and broken links may still need an ebook editor.' },
+      { q: 'Why did my book get skipped?', a: 'Encrypted or signed books, including some with obfuscated fonts, are skipped. For browser memory limits, each book must fit within 64 MiB compressed and 128 MiB unpacked.' },
+      { q: 'Does this convert to AZW3?', a: 'The download stays in EPUB format for Send to Kindle. It does not convert the book for USB transfer.' },
+    ],
+  },
+  {
     slug: 'merge-pdf',
     category: 'pdf',
     name: 'Merge PDF',

@@ -40,6 +40,7 @@ Demand/Winnable start as estimates — replace with keyword data (volume, diffic
 - **Quarterly:** `npm outdated`, update dependencies, run full tests.
 
 ## Shipped
+- 2026-12-18 — EPUB Cleaner for Kindle
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).
 - 2026-12-18 — Unix timestamp converter (dev): epoch ↔ date, auto-detects s/ms/µs/ns, local + UTC (score 27.0).

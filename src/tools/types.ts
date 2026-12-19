@@ -16,6 +16,7 @@ export interface Faq {
 export type ToolKind =
   | { type: 'calc'; calc: string }
   | { type: 'image-convert'; from?: string; to?: string; mode?: 'convert' | 'compress' | 'resize' }
+  | { type: 'epub-clean' }
   | { type: 'pdf-merge' }
   | { type: 'pdf-split' }
   | { type: 'json-format' }
