@@ -141,6 +141,55 @@ describe('home & diy', () => {
   });
 });
 
+describe('hourly to salary', () => {
+  const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label === label)?.value : undefined);
+  it('converts hourly pay to every other period', () => {
+    // 25 * 40 = 1,000 a week; * 52 = 52,000; /12 = 4,333.33; /24 = 2,166.67; 1,000 / 5 = 200
+    const o = run('hourly-to-salary', { period: 'hour', pay: 25 });
+    expect(main(o)).toBe('$52,000.00');
+    expect(row(o, 'Per month (average)')).toBe('$4,333.33');
+    expect(row(o, 'Twice a month (24 checks)')).toBe('$2,166.67');
+    expect(row(o, 'Every two weeks')).toBe('$2,000.00');
+    expect(row(o, 'Per week')).toBe('$1,000.00');
+    expect(row(o, 'Per day')).toBe('$200.00');
+    expect(row(o, 'Hours per year')).toBe('2,080');
+    expect(main(run('hourly-to-salary', { pay: 20 }))).toBe('$41,600.00');
+    expect(main(run('hourly-to-salary', { pay: 20, hours: 30 }))).toBe('$31,200.00');
+  });
+  it('converts a salary back to an hourly rate', () => {
+    expect(main(run('hourly-to-salary', { period: 'year', pay: 60000 }))).toBe('$28.85'); // / 2,080
+    expect(main(run('hourly-to-salary', { period: 'year', pay: 60000, hours: 50 }))).toBe('$23.08'); // / 2,600
+  });
+  it('gets the same $25 an hour from each pay period', () => {
+    for (const [period, pay] of [['day', 200], ['week', 1000], ['biweek', 2000], ['semimonth', 52000 / 24], ['month', 52000 / 12], ['year', 52000]] as const) {
+      const o = run('hourly-to-salary', { period, pay });
+      expect(main(o), period).toBe('$25.00');
+      expect(row(o, 'Per year'), period).toBe('$52,000.00');
+    }
+  });
+  it('takes off unpaid weeks', () => {
+    const o = run('hourly-to-salary', { pay: 25, weeks: 50 });
+    expect(main(o)).toBe('$50,000.00');
+    expect(row(o, 'Per week')).toBe('$1,000.00'); // a paid week is still a full week
+    expect(row(run('hourly-to-salary', { period: 'biweek', pay: 2000, weeks: 50 }), 'Per year')).toBe('$50,000.00');
+  });
+  it('adds overtime for hourly pay only', () => {
+    // 20*40 + 5*20*1.5 = 950 a week; * 52 = 49,400; overtime 150 * 52 = 7,800; 950 / 45 = 21.11
+    const o = run('hourly-to-salary', { pay: 20, overtime: 5 });
+    expect(main(o)).toBe('$49,400.00');
+    expect(row(o, 'Overtime part of the year')).toBe('$7,800.00');
+    expect(row(o, 'Average per hour with overtime')).toBe('$21.11');
+    expect(main(run('hourly-to-salary', { pay: 20, overtime: 5, otRate: '2' }))).toBe('$52,000.00'); // (800 + 200) * 52
+    expect(main(run('hourly-to-salary', { period: 'year', pay: 52000, overtime: 5 }))).toBe('$25.00');
+  });
+  it('rejects impossible inputs', () => {
+    const bads: CalcValues[] = [{ pay: 0 }, { hours: 0 }, { hours: 160, overtime: 10 }, { days: 8 }, { weeks: 0 }, { weeks: 53 }];
+    for (const bad of bads) {
+      expect(run('hourly-to-salary', bad).ok, JSON.stringify(bad)).toBe(false);
+    }
+  });
+});
+
 describe('gaming', () => {
   it('CS2 to Valorant divides by ~3.18', () => {
     expect(main(run('sensitivity-converter', { from: 'cs2', to: 'valorant', sens: 2 }))).toBe('0.6286');
