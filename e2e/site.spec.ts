@@ -72,6 +72,20 @@ test('drywall calculator switches between room size and measured area', async ({
   await expect(page.locator('.result-main strong')).toHaveText('35 sheets'); // 1,100 / 32 = 34.4
 });
 
+test('hourly to salary calculator works in both directions', async ({ page }) => {
+  await page.goto('/money/hourly-to-salary-calculator/');
+  await expect(page.locator('.result-main')).toContainText('Per year');
+  await expect(page.locator('.result-main strong')).toHaveText('$52,000.00');
+  await page.fill('input[name=overtime]', '5');
+  await expect(page.locator('.result-main strong')).toHaveText('$61,750.00'); // (1,000 + 187.50) * 52
+  // Overtime is hidden, and ignored, when starting from a salary.
+  await page.selectOption('select[name=period]', 'year');
+  await expect(page.locator('[data-field=overtime]')).toBeHidden();
+  await page.fill('input[name=pay]', '60000');
+  await expect(page.locator('.result-main')).toContainText('Per hour');
+  await expect(page.locator('.result-main strong')).toHaveText('$28.85');
+});
+
 test('converts PNG to JPG in the browser', async ({ page }) => {
   await page.goto('/image/png-to-jpg/');
   await page.setInputFiles('[data-imgconv] input[type=file]', fixture('sample.png'));
