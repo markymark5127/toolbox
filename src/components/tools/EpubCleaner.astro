@@ -1,8 +1,31 @@
 <div class="card" data-epub>
+  <label class="field lang">
+    <span>Language to use if a book has none</span>
+    <div class="input-wrap">
+      <select name="language">
+        <option value="en" selected>English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="it">Italian</option>
+        <option value="pt">Portuguese</option>
+        <option value="nl">Dutch</option>
+        <option value="sv">Swedish</option>
+        <option value="da">Danish</option>
+        <option value="nb">Norwegian</option>
+        <option value="fi">Finnish</option>
+        <option value="pl">Polish</option>
+        <option value="ja">Japanese</option>
+        <option value="zh">Chinese</option>
+        <option value="hi">Hindi</option>
+        <option value="ar">Arabic</option>
+      </select>
+    </div>
+  </label>
   <label class="drop">
     <span style="font-size:2rem" aria-hidden="true">📖</span>
     <strong>Choose EPUB books</strong>
-    <small>Scan on this device · 64 MiB per book</small>
+    <small>Repaired on this device · up to 64 MB per book</small>
     <input type="file" accept=".epub,application/epub+zip" multiple />
   </label>
   <div aria-live="polite" class="note"></div>
@@ -14,13 +37,16 @@
   [data-epub] { overflow-wrap: anywhere; }
   [data-results] :global(section) { padding: 1rem 0; border-top: 1px solid #8885; }
   [data-results] :global(ul) { max-height: 12rem; overflow: auto; padding-left: 1.3rem; }
+  [data-results] :global(.warn) { color: #9a5b00; }
+  .lang { display: block; margin-bottom: 1rem; }
 </style>
 
 <script>
   import { bindDrop, saveBlob } from '../../lib/files';
 
   document.querySelectorAll<HTMLElement>('[data-epub]').forEach(root => {
-    const input = root.querySelector('input')!;
+    const input = root.querySelector('input[type=file]') as HTMLInputElement;
+    const language = root.querySelector('select')!;
     const status = root.querySelector('.note')!;
     const results = root.querySelector('[data-results]')!;
     const clear = root.querySelector('button')!;
@@ -29,7 +55,7 @@
       status.textContent = '';
       clear.hidden = true;
     };
-    bindDrop(root.querySelector('label')!, input, async files => {
+    bindDrop(root.querySelector('label.drop')!, input, async files => {
       if (input.disabled) return;
       clear.click();
       input.disabled = true;
@@ -47,17 +73,23 @@
           if (!/\.epub$/i.test(file.name)) throw new Error('Choose a file ending in .epub.');
           if (file.size > 64 * 1024 ** 2) throw new Error('Book exceeds 64 MiB.');
           const { cleanEpub } = await import('../../lib/epub');
-          const { bytes, changes } = cleanEpub(new Uint8Array(await file.arrayBuffer()));
-          summary.textContent = changes.length ? 'Rebuilt EPUB archive and repaired markup.' : 'Rebuilt EPUB archive. No markup repairs needed.';
-          if (changes.length) {
+          const { bytes, changes, warnings } = await cleanEpub(new Uint8Array(await file.arrayBuffer()), { language: language.value });
+          summary.textContent = changes.length
+            ? 'Repaired. Here is what changed:'
+            : 'No problems found. Rebuilt the archive in the order Kindle expects.';
+          const addList = (items: string[], className = '') => {
+            if (!items.length) return;
             const list = document.createElement('ul');
-            for (const change of changes) {
+            if (className) list.className = className;
+            for (const text of items) {
               const li = document.createElement('li');
-              li.textContent = change;
+              li.textContent = text;
               list.append(li);
             }
             row.append(list);
-          }
+          };
+          addList(changes);
+          addList(warnings.map((w) => '⚠ ' + w), 'warn');
           const blob = new Blob([new Uint8Array(bytes)], { type: 'application/epub+zip' });
           const name = file.name.replace(/\.epub$/i, '-cleaned.epub');
           const download = document.createElement('button');
