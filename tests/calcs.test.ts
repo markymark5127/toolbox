@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { screwsPerSheet } from '../src/tools/calcs/drywall';
 import type { CalcDef, CalcOutput, CalcValues } from '../src/tools/types';
 
 const mods = import.meta.glob<{ default: CalcDef }>('../src/tools/calcs/*.ts', { eager: true });
@@ -96,6 +97,47 @@ describe('home & diy', () => {
     expect(main(run('paint', { length: 12, width: 12, height: 8, doors: 1, windows: 2, coats: 2, coverage: 350 }))).toBe('2 gallons');
     expect(main(run('paint', { length: 10, width: 10, height: 8, doors: 1, windows: 1, coats: 1, coverage: 400 }))).toBe('1 gallon'); // 0.71 gal: 3 qt rounds up to a gallon
     expect(main(run('paint', { length: 6, width: 6, height: 8, doors: 1, windows: 1, coats: 1, coverage: 400 }))).toBe('2 qt');
+  });
+  describe('drywall', () => {
+    const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label.startsWith(label)) : undefined);
+    const room = { length: 12, width: 12, height: 8, doors: 1, windows: 1, ceiling: 'yes', sheet: '4x8', framing: '16', waste: 10 };
+
+    it('matches the hand-worked 12x12 room', () => {
+      // walls 48*8 - 20 - 15 = 349; ceiling 144; total 493; x1.1 = 542.3; /32 = 16.9 -> 17
+      const o = run('drywall', room);
+      expect(main(o)).toBe('17 sheets');
+      expect(row(o, 'Wall area')?.value).toBe('349 sq ft');
+      expect(row(o, 'Ceiling area')?.value).toBe('144 sq ft');
+      // 493/1000*10 = 4.93 gal -> two 4.5 gal pails; 493/1000*370 = 182.4 -> 183 ft
+      expect(row(o, 'Joint compound')).toMatchObject({ value: '4.9 gal', note: expect.stringContaining('2 pails') });
+      expect(row(o, 'Joint tape')).toMatchObject({ value: '183 ft', note: expect.stringContaining('1 roll ') });
+      // 349*1.1/32*28 + 144*1.1/32*35 = 335.9 + 173.3 = 509.2 -> 510
+      expect(row(o, 'Drywall screws')?.value).toBe('about 510');
+    });
+    it('sheet size and walls-only change the count', () => {
+      expect(main(run('drywall', { ...room, sheet: '4x12' }))).toBe('12 sheets'); // 542.3/48 = 11.3
+      const wallsOnly = run('drywall', { ...room, ceiling: 'no' });
+      expect(main(wallsOnly)).toBe('12 sheets'); // 383.9/32 = 11.997
+      expect(row(wallsOnly, 'Ceiling area')).toBeUndefined();
+    });
+    it('uses measured areas and does not round exact answers up', () => {
+      expect(main(run('drywall', { mode: 'area', wallArea: 320, ceilingArea: 0, sheet: '4x8', waste: 0 }))).toBe('10 sheets');
+      expect(main(run('drywall', { mode: 'area', wallArea: 320, ceilingArea: 0, sheet: '4x8', waste: 10 }))).toBe('11 sheets'); // 352/32 = 11 exactly
+      expect(main(run('drywall', { mode: 'area', wallArea: 32, ceilingArea: 0, sheet: '4x8', waste: 0 }))).toBe('1 sheet');
+    });
+    it('counts screws per sheet from framing and spacing', () => {
+      expect(screwsPerSheet(4, 8, 16, 16)).toBe(28); // 7 studs x 4
+      expect(screwsPerSheet(4, 8, 16, 12)).toBe(35); // 7 joists x 5
+      expect(screwsPerSheet(4, 8, 24, 12)).toBe(25); // 5 x 5
+      expect(screwsPerSheet(4.5, 12, 16, 16)).toBe(50); // 10 x 5
+      // Walls on 24 in framing drop to 12 in screw spacing: 320/32 * 25 = 250
+      expect(row(run('drywall', { mode: 'area', wallArea: 320, ceilingArea: 0, sheet: '4x8', framing: '24', waste: 0 }), 'Drywall screws')?.value).toBe('about 250');
+    });
+    it('rejects impossible rooms', () => {
+      expect(run('drywall', { ...room, length: '' }).ok).toBe(false);
+      expect(run('drywall', { ...room, doors: 30 }).ok).toBe(false);
+      expect(run('drywall', { mode: 'area', wallArea: 0, ceilingArea: 0 }).ok).toBe(false);
+    });
   });
 });
 

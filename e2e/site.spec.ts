@@ -62,6 +62,16 @@ test('calculator updates live and puts inputs in the URL', async ({ page }) => {
   await expect(page.locator('[data-field=lb]')).toBeHidden();
 });
 
+test('drywall calculator switches between room size and measured area', async ({ page }) => {
+  await page.goto('/diy/drywall-calculator/');
+  await expect(page.locator('.result-main strong')).toHaveText('17 sheets');
+  await expect(page.locator('[data-field=wallArea]')).toBeHidden();
+  await page.selectOption('select[name=mode]', 'area');
+  await expect(page.locator('[data-field=length]')).toBeHidden();
+  await page.fill('input[name=wallArea]', '1000');
+  await expect(page.locator('.result-main strong')).toHaveText('35 sheets'); // 1,100 / 32 = 34.4
+});
+
 test('converts PNG to JPG in the browser', async ({ page }) => {
   await page.goto('/image/png-to-jpg/');
   await page.setInputFiles('[data-imgconv] input[type=file]', fixture('sample.png'));
