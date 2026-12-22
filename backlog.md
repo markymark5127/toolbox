@@ -41,8 +41,7 @@ Notes dated 2026-12 come from a general web search, not a Google rank tracker, s
 | Time card / hours worked | money | 4 | 1 | 4 | 3 | 5.3 | New 2026-12. Lunch breaks and overtime. Results are all payroll software companies (Toggl, Clockify, QuickBooks, Homebase). |
 | Unit converter (length/weight/temp) | everyday | 5 | 1 | 2 | 2 | 5.0 | Maybe one page per pair later |
 | Remove EXIF / location data | image | 3 | 4 | 2 | 2 | 12.0 | Privacy angle fits the brand |
-| Trim video / video to GIF | video | 4 | 2 | 2 | 4 | 4.0 | ffmpeg.wasm (~30 MB), new category |
-| Extract audio from video | video | 3 | 3 | 2 | 4 | 4.5 | |
+| Video to GIF | video | 4 | 2 | 2 | 3 | 5.3 | Mediabunny decode + gif encoder |
 
 ## Recurring maintenance
 
@@ -50,6 +49,7 @@ Notes dated 2026-12 come from a general web search, not a Google rank tracker, s
 - **Quarterly:** `npm outdated`, update dependencies, run full tests.
 
 ## Shipped
+- 2026-12-19 — Audio & Video category: Video to MP3 (MP3/WAV/M4A, optional section), Trim Video & Audio (fast copy or exact cut), Video Converter (MP4/WebM/MOV). Mediabunny + WebCodecs instead of ffmpeg.wasm (its 31 MB core is over Cloudflare's 25 MiB asset limit). Files only — no URL downloading (YouTube ToS / AdSense policy).
 - 2026-12-18 — EPUB Cleaner for Kindle
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).

@@ -13,9 +13,11 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
+    "@mediabunny/mp3-encoder": "^1.66.8",
     "astro": "^7.5.2",
     "fflate": "^0.8.4",
     "heic2any": "^0.0.4",
+    "mediabunny": "^1.66.8",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {

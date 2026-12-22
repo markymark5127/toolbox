@@ -1,0 +1,297 @@
+---
+interface Props {
+  mode: 'audio' | 'trim' | 'convert';
+}
+const { mode } = Astro.props;
+
+const formats: Record<Props['mode'], [string, string][]> = {
+  audio: [
+    ['mp3', 'MP3 (plays everywhere)'],
+    ['wav', 'WAV (uncompressed, for editing)'],
+    ['m4a', 'M4A (AAC, smaller)'],
+  ],
+  trim: [
+    ['same', 'Same as the original'],
+    ['mp4', 'MP4 video'],
+    ['mp3', 'MP3 audio only'],
+    ['wav', 'WAV audio only'],
+  ],
+  convert: [
+    ['mp4', 'MP4 (H.264, plays everywhere)'],
+    ['webm', 'WebM (for websites)'],
+    ['mov', 'MOV (QuickTime)'],
+  ],
+};
+const accept = mode === 'convert' ? 'video/*,.mkv,.mov,.webm,.m4v' : 'video/*,audio/*,.mkv,.mov,.webm,.m4v,.m4a,.flac,.ogg,.opus';
+const label = mode === 'audio' ? 'Choose a video or audio file' : mode === 'trim' ? 'Choose a video or song' : 'Choose a video';
+const goLabel = mode === 'audio' ? 'Extract audio' : mode === 'trim' ? 'Trim' : 'Convert video';
+---
+
+<div class="card" data-media data-mode={mode}>
+  <label class="drop" data-drop>
+    <span style="font-size:2rem" aria-hidden="true">{mode === 'trim' ? '✂️' : mode === 'audio' ? '🎵' : '🎬'}</span>
+    <strong>{label}</strong>
+    <small>stays on your device — nothing is uploaded</small>
+    <input type="file" accept={accept} data-input />
+  </label>
+
+  <div data-opts hidden style="margin-top:14px">
+    <p data-info class="note"></p>
+    <video data-player class="media-player" controls playsinline preload="metadata"></video>
+
+    {
+      mode !== 'trim' && (
+        <label class="field check-row">
+          <input type="checkbox" data-partial />
+          <span>Only keep part of it</span>
+        </label>
+      )
+    }
+
+    <div data-range hidden={mode !== 'trim'}>
+      <div class="grid-2">
+        <label class="field">
+          <span>Start</span>
+          <div class="input-wrap"><input type="text" inputmode="decimal" placeholder="0:00" data-start /></div>
+          <button type="button" class="btn btn-sm media-set" data-set="start">⏱ Set here</button>
+        </label>
+        <label class="field">
+          <span>End</span>
+          <div class="input-wrap"><input type="text" inputmode="decimal" placeholder="end" data-end /></div>
+          <button type="button" class="btn btn-sm media-set" data-set="end">⏱ Set here</button>
+        </label>
+      </div>
+      <p class="note" data-length></p>
+      <label class="field check-row">
+        <input type="checkbox" data-exact />
+        <span>Exact cut (slower — re-encodes the video)</span>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Save as</span>
+      <div class="input-wrap">
+        <select data-to>
+          {formats[mode].map(([v, l]) => <option value={v}>{l}</option>)}
+        </select>
+      </div>
+    </label>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" data-go>{goLabel}</button>
+      <button type="button" class="btn" data-cancel hidden>Cancel</button>
+    </div>
+    <progress data-progress max="1" value="0" hidden class="media-progress"></progress>
+  </div>
+
+  <div data-status class="note" aria-live="polite"></div>
+  <ul class="file-list" data-out></ul>
+  <div class="btn-row" data-after hidden style="margin-top:10px">
+    <button type="button" class="btn" data-share hidden>📤 Share / Save to Files</button>
+    <button type="button" class="btn" data-clear>Start over</button>
+  </div>
+</div>
+
+<style>
+  .media-player {
+    display: block;
+    width: 100%;
+    max-height: 50vh;
+    margin: 0 0 14px;
+    border-radius: var(--radius-sm);
+    background: #000;
+  }
+  .media-player.audio-only {
+    height: 54px;
+    background: transparent;
+  }
+  .media-set {
+    margin-top: 8px;
+    width: 100%;
+  }
+  .check-row {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap);
+  }
+  .check-row input {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .check-row span {
+    margin: 0 !important;
+    font-weight: 600;
+  }
+  .media-progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin-top: 12px;
+    accent-color: var(--brand);
+  }
+</style>
+
+<script>
+  import { bindDrop, canShareFiles, esc, shareFiles, type OutFile } from '../../lib/files';
+  import { humanSize } from '../../lib/image';
+  import { checkRange, formatTime, outName, type MediaTarget } from '../../lib/media';
+
+  document.querySelectorAll<HTMLElement>('[data-media]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const mode = root.dataset.mode as 'audio' | 'trim' | 'convert';
+    const opts = $<HTMLElement>('[data-opts]');
+    const info = $<HTMLElement>('[data-info]');
+    const player = $<HTMLVideoElement>('[data-player]');
+    const partial = root.querySelector<HTMLInputElement>('[data-partial]');
+    const range = $<HTMLElement>('[data-range]');
+    const startIn = $<HTMLInputElement>('[data-start]');
+    const endIn = $<HTMLInputElement>('[data-end]');
+    const length = $<HTMLElement>('[data-length]');
+    const exact = $<HTMLInputElement>('[data-exact]');
+    const to = $<HTMLSelectElement>('[data-to]');
+    const go = $<HTMLButtonElement>('[data-go]');
+    const cancel = $<HTMLButtonElement>('[data-cancel]');
+    const bar = $<HTMLProgressElement>('[data-progress]');
+    const status = $<HTMLElement>('[data-status]');
+    const out = $<HTMLUListElement>('[data-out]');
+    const after = $<HTMLElement>('[data-after]');
+    const share = $<HTMLButtonElement>('[data-share]');
+
+    let file: File | null = null;
+    let duration = 0;
+    let hasVideo = false;
+    let srcUrl = '';
+    let result: OutFile | null = null;
+    let ctrl: AbortController | null = null;
+    const urls: string[] = [];
+
+    const err = (m: string) => (status.innerHTML = `<span class="alert alert-err" style="display:block">${esc(m)}</span>`);
+    const useRange = () => mode === 'trim' || !!partial?.checked;
+
+    const clearOut = () => {
+      result = null;
+      urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      out.innerHTML = '';
+      after.hidden = true;
+    };
+
+    const showLength = () => {
+      if (!useRange()) return;
+      const r = checkRange(startIn.value, endIn.value, duration);
+      length.textContent = r.ok ? `Clip length: ${formatTime(r.end - r.start)}` : r.error;
+    };
+
+    partial?.addEventListener('change', () => {
+      range.hidden = !partial.checked;
+      showLength();
+    });
+    startIn.addEventListener('input', showLength);
+    endIn.addEventListener('input', showLength);
+    root.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const t = formatTime(player.currentTime || 0);
+        (b.dataset.set === 'start' ? startIn : endIn).value = t;
+        showLength();
+      }),
+    );
+
+    bindDrop($('[data-drop]'), $<HTMLInputElement>('[data-input]'), async (picked) => {
+      clearOut();
+      file = picked[0];
+      opts.hidden = true;
+      status.textContent = 'Reading file…';
+      if (srcUrl) URL.revokeObjectURL(srcUrl);
+      srcUrl = URL.createObjectURL(file);
+      try {
+        const { probe } = await import('../../lib/media');
+        const p = await probe(file);
+        duration = p.duration;
+        hasVideo = p.hasVideo;
+        if (mode === 'convert' && !hasVideo) throw new Error('This file has no video. To convert audio, use the Video to MP3 tool.');
+        const dims = p.width ? ` · ${p.width}×${p.height}` : '';
+        info.textContent = `${file.name} · ${formatTime(duration)}${dims} · ${humanSize(file.size)}`;
+        player.classList.toggle('audio-only', !hasVideo);
+        player.hidden = false;
+        player.src = srcUrl;
+        startIn.value = '0:00';
+        endIn.value = formatTime(duration);
+        if (mode === 'trim') {
+          // Video-only targets make no sense for a song.
+          to.querySelector<HTMLOptionElement>('option[value=mp4]')!.hidden = !hasVideo;
+          if (!hasVideo && to.value === 'mp4') to.value = 'same';
+        }
+        showLength();
+        opts.hidden = false;
+        status.textContent = file.size > 500 * 1024 * 1024 ? 'Big file — on a phone this may run out of memory. A computer handles big files better.' : '';
+      } catch (e) {
+        err((e as Error).message);
+      }
+    });
+
+    // Browsers that can't preview a format (e.g. MKV on iPhone) can often still convert it.
+    player.addEventListener('error', () => (player.hidden = true));
+
+    go.addEventListener('click', async () => {
+      if (!file) return;
+      clearOut();
+      let start: number | undefined;
+      let end: number | undefined;
+      if (useRange()) {
+        const r = checkRange(startIn.value, endIn.value, duration);
+        if (!r.ok) return err(r.error);
+        if (r.start > 0) start = r.start;
+        if (r.end < duration) end = r.end;
+      }
+      go.disabled = true;
+      cancel.hidden = false;
+      bar.hidden = false;
+      bar.value = 0;
+      ctrl = new AbortController();
+      status.textContent = 'Working… keep this tab open.';
+      try {
+        const { convertMedia } = await import('../../lib/media');
+        const r = await convertMedia(file, {
+          to: to.value as MediaTarget,
+          start,
+          end,
+          exact: exact.checked,
+          signal: ctrl.signal,
+          onProgress: (f) => {
+            bar.value = f;
+            status.textContent = `Working… ${Math.round(f * 100)}%`;
+          },
+        });
+        const suffix = start !== undefined || end !== undefined ? '-clip' : '';
+        result = { name: outName(file.name, r.ext, suffix), blob: r.blob };
+        const u = URL.createObjectURL(r.blob);
+        urls.push(u);
+        out.innerHTML = `<li class="file-item"><span class="name">${esc(result.name)}<br><span class="meta">${humanSize(r.blob.size)}</span></span><a class="btn btn-sm" href="${u}" download="${esc(result.name)}">Save</a></li>`;
+        status.textContent = r.dropped.length ? `Done. Couldn’t keep: ${r.dropped.join(', ')}.` : 'Done.';
+        after.hidden = false;
+        share.hidden = !canShareFiles();
+      } catch (e) {
+        err((e as Error).message);
+      }
+      go.disabled = false;
+      cancel.hidden = true;
+      bar.hidden = true;
+      ctrl = null;
+    });
+
+    cancel.addEventListener('click', () => ctrl?.abort());
+    share.addEventListener('click', () => result && shareFiles([result]));
+    $('[data-clear]').addEventListener('click', () => {
+      clearOut();
+      ctrl?.abort();
+      file = null;
+      player.removeAttribute('src');
+      player.load();
+      if (srcUrl) URL.revokeObjectURL(srcUrl);
+      srcUrl = '';
+      opts.hidden = true;
+      status.textContent = '';
+    });
+  });
+</script>

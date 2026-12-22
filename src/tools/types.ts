@@ -1,4 +1,4 @@
-export type CategoryId = 'image' | 'pdf' | 'health' | 'diy' | 'money' | 'gaming' | 'dev';
+export type CategoryId = 'image' | 'pdf' | 'health' | 'diy' | 'money' | 'gaming' | 'dev' | 'video';
 
 export interface Category {
   id: CategoryId;
@@ -22,7 +22,8 @@ export type ToolKind =
   | { type: 'json-format' }
   | { type: 'base64' }
   | { type: 'jwt-decode' }
-  | { type: 'unix-timestamp' };
+  | { type: 'unix-timestamp' }
+  | { type: 'media'; mode: 'audio' | 'trim' | 'convert' };
 
 export interface Tool {
   slug: string;

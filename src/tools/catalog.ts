@@ -493,7 +493,90 @@ const devTools: Tool[] = [
   },
 ];
 
-export const TOOLS: Tool[] = [...imageTools, ...pdfTools, ...healthTools, ...moneyTools, ...homeTools, ...gamingTools, ...devTools];
+const videoTools: Tool[] = [
+  {
+    slug: 'video-to-mp3',
+    category: 'video',
+    name: 'Video to MP3 Converter',
+    title: 'Video to MP3 Converter — Extract Audio, No Upload',
+    description: 'Pull the sound out of an MP4, MOV, WebM or MKV video and save it as MP3, WAV or M4A. Keep the whole thing or just one section. Free, private, no upload.',
+    lede: 'Turn a video into an audio file — the whole thing or just the part you want.',
+    emoji: '🎵',
+    kind: { type: 'media', mode: 'audio' },
+    howTo: [
+      'Choose a video (or an audio file you want in another format).',
+      'Optional: tick “Only keep part of it” and set the start and end — play the preview and tap “Set here”.',
+      'Pick MP3, WAV or M4A and tap Extract audio.',
+    ],
+    about: [
+      'The converter reads the audio track from your video and re-encodes it. <strong>MP3</strong> plays on every device and car stereo. <strong>WAV</strong> is uncompressed — big files, but ideal if you’re going to edit the audio in GarageBand, Audacity or a DAW. <strong>M4A</strong> (AAC) sounds as good as MP3 at a smaller size and is what iPhones use natively.',
+      'Everything runs in your browser using its built-in media decoders, so your video never leaves your phone or computer. Phone videos from the camera roll (MP4 or MOV), screen recordings and WebM files all work; very large files work best on a computer.',
+      'Only use this on videos you made or have the right to use. It works on files on your device — it doesn’t download from YouTube or other websites.',
+    ],
+    faq: [
+      { q: 'Can I convert a YouTube link?', a: 'No. This tool only works on video files already on your device, like phone recordings. Downloading from YouTube breaks its terms of service.' },
+      { q: 'What bitrate is the MP3?', a: '192 kbps, which sounds the same as the original to almost everyone. M4A is also saved at 192 kbps.' },
+      { q: 'Can I turn a song file into MP3 too?', a: 'Yes — choose a WAV, M4A, FLAC or OGG file and save it as MP3, WAV or M4A.' },
+    ],
+    keywords: ['extract audio', 'mp4 to mp3', 'mov to mp3', 'video to wav', 'convert to mp3', 'sound', 'music', 'm4a'],
+    related: ['trim-video', 'video-converter'],
+  },
+  {
+    slug: 'trim-video',
+    category: 'video',
+    name: 'Trim Video & Audio',
+    title: 'Trim Video — Cut MP4, MOV & MP3 Clips Online, No Upload',
+    description: 'Cut a clip out of a video or song on your phone. Set start and end with the preview, keep the original format or save as MP4, MP3 or WAV. Free, private.',
+    lede: 'Cut out just the part you want from a video or audio file.',
+    emoji: '✂️',
+    kind: { type: 'media', mode: 'trim' },
+    howTo: [
+      'Choose a video or audio file.',
+      'Play the preview and tap “Set here” for the start and end — or type times like 1:05.',
+      'Keep the original format or pick MP4, MP3 or WAV, then tap Trim and save.',
+    ],
+    about: [
+      'By default the trimmer copies the original video without re-encoding it, so it’s fast and keeps full quality. The catch: compressed video can only start cleanly on a <em>key frame</em> (usually every 1–2 seconds), so the clip may begin up to a couple of seconds before your start time.',
+      'Tick <strong>Exact cut</strong> to re-encode the video so it starts and ends on the exact frame. That takes longer — roughly real time on a phone — and the file is re-compressed at high quality.',
+      'Times can be typed as seconds (<code>95</code>), minutes:seconds (<code>1:35</code>) or hours:minutes:seconds (<code>1:02:03</code>), with tenths if you need them (<code>1:35.5</code>).',
+    ],
+    faq: [
+      { q: 'Why does my clip start a little early?', a: 'Fast mode starts on the nearest key frame before your start time. Tick “Exact cut” for a frame-accurate start.' },
+      { q: 'Does trimming lower the quality?', a: 'Not in fast mode — the video is copied as-is. Exact cut and format changes re-encode at high quality.' },
+      { q: 'Is there a file size limit?', a: 'No fixed limit, but the clip is built in your device’s memory. Phones handle a few hundred MB comfortably; use a computer for very long videos.' },
+    ],
+    keywords: ['cut video', 'clip', 'shorten', 'trim mp3', 'cut audio', 'ringtone', 'split video', 'crop length'],
+    related: ['video-to-mp3', 'video-converter'],
+  },
+  {
+    slug: 'video-converter',
+    category: 'video',
+    name: 'Video Converter',
+    title: 'Video Converter — MOV, MKV, WebM to MP4 Free, No Upload',
+    description: 'Convert MOV, MKV, WebM and other videos to MP4, WebM or MOV in your browser. Copies streams when it can for full quality. Free, private, no upload.',
+    lede: 'Change a video’s format so it plays where you need it.',
+    emoji: '🎬',
+    kind: { type: 'media', mode: 'convert' },
+    howTo: [
+      'Choose a video.',
+      'Pick MP4, WebM or MOV. Optional: tick “Only keep part of it” to convert a section.',
+      'Tap Convert video and save the file.',
+    ],
+    about: [
+      '<strong>MP4</strong> (H.264 video, AAC audio) plays on practically everything — phones, TVs, Windows, Macs and every website. <strong>WebM</strong> is the open format browsers love for web pages. <strong>MOV</strong> is Apple’s QuickTime format, handy for Final Cut and iMovie.',
+      'When the video inside already fits the new format, it’s copied straight across with no quality loss — for example an MKV with H.264 video becomes an MP4 in seconds. Otherwise it’s re-encoded at high quality using your device’s hardware encoder, which takes longer.',
+      'iPhone videos are often HEVC (H.265) in a MOV file. Converting to MP4 keeps HEVC when possible; it plays on modern devices, but some older Windows PCs need the free HEVC extension.',
+    ],
+    faq: [
+      { q: 'Which browsers work?', a: 'Chrome, Edge and Samsung Internet on any device, Safari 26 or newer on iPhone and Mac, and Firefox on computers. Firefox for Android doesn’t have the built-in video encoders yet.' },
+      { q: 'Why is the new file bigger or smaller?', a: 'If the video was re-encoded, the new file uses a high-quality bitrate that may differ from the original’s. Copied streams stay almost exactly the same size.' },
+    ],
+    keywords: ['mov to mp4', 'mkv to mp4', 'webm to mp4', 'mp4 to webm', 'convert video', 'format'],
+    related: ['trim-video', 'video-to-mp3'],
+  },
+];
+
+export const TOOLS: Tool[] = [...imageTools, ...pdfTools, ...healthTools, ...moneyTools, ...homeTools, ...gamingTools, ...devTools, ...videoTools];
 
 // ---------- helpers ----------
 
