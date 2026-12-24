@@ -62,6 +62,20 @@ test('calculator updates live and puts inputs in the URL', async ({ page }) => {
   await expect(page.locator('[data-field=lb]')).toBeHidden();
 });
 
+test('board foot calculator adds sizes and converts to linear feet', async ({ page }) => {
+  await page.goto('/diy/board-foot-calculator/');
+  const answer = page.locator('.result-main strong');
+  await expect(answer).toHaveText('4.00 bd ft');
+  await expect(page.locator('[data-field=w2]')).toBeHidden();
+  await page.selectOption('select[name=mode]', '2');
+  await expect(page.locator('[data-field=w2]')).toBeVisible();
+  await page.selectOption('select[name=t2]', '2');
+  await expect(answer).toHaveText('12.00 bd ft'); // 4 + 2*6*8/12
+  await page.selectOption('select[name=mode]', 'linear');
+  await expect(page.locator('[data-field=l1]')).toBeHidden();
+  await expect(answer).toHaveText('40.0 ft'); // 20 / 0.5
+});
+
 test('drywall calculator switches between room size and measured area', async ({ page }) => {
   await page.goto('/diy/drywall-calculator/');
   await expect(page.locator('.result-main strong')).toHaveText('17 sheets');
