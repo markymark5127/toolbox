@@ -363,6 +363,35 @@ const homeTools: Tool[] = [
     keywords: ['sheetrock', 'plasterboard', 'gypsum', 'joint compound', 'mud', 'tape', 'screws', 'ceiling', 'sheets'],
     related: ['paint-calculator', 'concrete-calculator'],
   },
+  {
+    slug: 'board-foot-calculator',
+    category: 'diy',
+    name: 'Board Foot Calculator',
+    title: 'Board Foot Calculator — Lumber Volume & Cost',
+    description: 'Work out board feet and cost for hardwood and lumber, from 4/4 to 16/4. Add up to 4 board sizes, allow for waste, or convert to linear feet.',
+    lede: 'Add up the board feet in your lumber, and what it will cost, while you’re at the yard.',
+    emoji: '🪵',
+    kind: calc('board-foot'),
+    howTo: [
+      'Choose how many different board sizes you have, up to four.',
+      'Pick each thickness, then enter the width, length and number of boards.',
+      'Add the price per board foot to see the cost. For a project cut list, add extra for waste.',
+    ],
+    about: [
+      '<strong>The formula:</strong> a board foot is a volume of wood 1 inch thick, 12 inches wide and 12 inches long. Board feet = thickness (in) × width (in) × length (ft) ÷ 12. If the length is in inches, divide by 144 instead. Example: a 4/4 board that is 6 inches wide and 8 feet long is 1 × 6 × 8 ÷ 12 = 4 board feet.',
+      '<strong>Quarter sizes:</strong> hardwood thickness is given in quarters of an inch before planing, so 4/4 (“four quarter”) is 1 inch and 8/4 is 2 inches. Planing takes some of that away: the American Hardwood Export Council’s <a href="https://www.americanhardwood.org/sites/default/files/publications/download/2017-10/AHEC%20Grading%20Guide_AW_pages_0.pdf">grading guide</a> subtracts 3/16 inch from lumber up to 1-1/2 inches and 1/4 inch from 1-3/4 inches and up. You normally pay for the rough thickness, so a planed 13/16-inch board still counts as 1 inch. If your seller charges by actual thickness, choose one of the “actual” sizes.',
+      '<strong>Why the yard’s number may differ:</strong> the same guide rounds board lengths down to the whole foot, so an 8-1/2 ft board is tallied as 8 ft, and it rounds widths to the nearest inch when a bundle is tallied. Some sellers do this and others measure each board exactly. Ask first if you’re comparing prices.',
+      '<strong>Board feet and linear feet:</strong> linear feet only measure length. To compare a price per linear foot with a price per board foot, you need the thickness and width too. A 4/4 board 6 inches wide has half a board foot in each linear foot, so $8 a board foot is $4 a linear foot.',
+    ],
+    faq: [
+      { q: 'How many board feet are in a 2×4×8?', a: 'About 5.33, using the nominal size: 2 × 4 × 8 ÷ 12. The real board is smaller (1-1/2 × 3-1/2 inches), but construction lumber is counted by its nominal size.' },
+      { q: 'How much extra lumber should I buy?', a: 'For furniture and other projects cut from rough hardwood, 15–20% over your cut list is a common starting point. Go higher if you need to match color or grain, or if you’re buying a lower grade with more knots to cut around.' },
+      { q: 'What thickness should I pick for a finished 3/4 inch part?', a: 'Usually 4/4. It starts at about 1 inch rough and leaves enough to flatten and plane down to 3/4 inch.' },
+      { q: 'Does this work for logs or standing trees?', a: 'No. Those use log rules such as Doyle, Scribner or International 1/4-inch, which estimate how much lumber a round log will give after sawing.' },
+    ],
+    keywords: ['board feet', 'bd ft', 'bf', 'lumber', 'hardwood', 'wood', 'woodworking', '4/4', '8/4', 'linear feet', 'cut list'],
+    related: ['paint-calculator', 'drywall-calculator'],
+  },
 ];
 
 const gamingTools: Tool[] = [

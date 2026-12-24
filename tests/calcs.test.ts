@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { boardFeet } from '../src/tools/calcs/board-foot';
 import { screwsPerSheet } from '../src/tools/calcs/drywall';
 import type { CalcDef, CalcOutput, CalcValues } from '../src/tools/types';
 
@@ -97,6 +98,43 @@ describe('home & diy', () => {
     expect(main(run('paint', { length: 12, width: 12, height: 8, doors: 1, windows: 2, coats: 2, coverage: 350 }))).toBe('2 gallons');
     expect(main(run('paint', { length: 10, width: 10, height: 8, doors: 1, windows: 1, coats: 1, coverage: 400 }))).toBe('1 gallon'); // 0.71 gal: 3 qt rounds up to a gallon
     expect(main(run('paint', { length: 6, width: 6, height: 8, doors: 1, windows: 1, coats: 1, coverage: 400 }))).toBe('2 qt');
+  });
+  describe('board foot', () => {
+    const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label === label)?.value : undefined);
+    it('matches hand-worked boards', () => {
+      expect(boardFeet(1, 12, 1)).toBe(1); // the definition
+      expect(main(run('board-foot'))).toBe('4.00 bd ft'); // 1*6*8/12
+      expect(main(run('board-foot', { t1: '2', w1: 4, l1: 8 }))).toBe('5.33 bd ft'); // 2x4x8: 64/12
+      expect(main(run('board-foot', { t1: '1.25', w1: 7.5, l1: 10, q1: 3 }))).toBe('23.44 bd ft'); // 1.25*7.5*10/12 = 7.8125; *3
+      expect(main(run('board-foot', { unit: 'in', l1: 96 }))).toBe('4.00 bd ft'); // 1*6*96/144
+    });
+    it('adds several sizes and ignores the hidden ones', () => {
+      // 5 of 4/4 6in x 8ft = 20; 2 of 8/4 9in x 10ft = 2*9*10/12*2 = 30
+      const o = run('board-foot', { mode: '2', q1: 5, t2: '2', w2: 9, l2: 10, q2: 2, w3: '', q4: 99 });
+      expect(main(o)).toBe('50.00 bd ft');
+      expect(row(o, '5 × 4/4, 6 in × 8 ft')).toBe('20.00 bd ft');
+      expect(row(o, '2 × 8/4, 9 in × 10 ft')).toBe('30.00 bd ft');
+      expect(row(o, 'Linear feet')).toBe('60.0 ft'); // 40 + 20
+    });
+    it('prices the lumber, with waste on top', () => {
+      // 20 bd ft; +15% = 23; at $8 = $184. 160 / 40 linear ft = $4.00
+      const o = run('board-foot', { q1: 5, price: 8, waste: 15 });
+      expect(main(o)).toBe('20.00 bd ft');
+      expect(row(o, 'To buy, with 15% extra')).toBe('23.00 bd ft');
+      expect(row(o, 'Cost with the extra')).toBe('$184.00');
+      expect(row(o, 'Price per linear foot')).toBe('$4.00');
+      expect(row(run('board-foot', { q1: 5, price: 8 }), 'Cost')).toBe('$160.00');
+    });
+    it('turns board feet into linear feet', () => {
+      expect(main(run('board-foot', { mode: 'linear', bf: 20 }))).toBe('40.0 ft'); // 0.5 bd ft per ft
+      expect(main(run('board-foot', { mode: 'linear', bf: 20, t1: '2', w1: 8 }))).toBe('15.0 ft'); // 1.333 per ft
+    });
+    it('asks for missing numbers', () => {
+      for (const bad of [{ w1: 0 }, { l1: '' }, { q1: 0 }, { mode: 'linear', bf: '' }] as CalcValues[]) {
+        expect(run('board-foot', bad).ok, JSON.stringify(bad)).toBe(false);
+      }
+      expect(main(run('board-foot', { mode: '3', w3: '' }))).toContain('size 3');
+    });
   });
   describe('drywall', () => {
     const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label.startsWith(label)) : undefined);
