@@ -227,6 +227,37 @@ const healthTools: Tool[] = [
 
 const moneyTools: Tool[] = [
   {
+    slug: 'percentage-calculator',
+    category: 'money',
+    name: 'Percentage Calculator',
+    title: 'Percentage Calculator — Percent Of, Change & Percent Off',
+    description: 'Find a percent of a number, what percent one number is of another, percent increase or decrease, or the original price before a discount. Shows the math.',
+    lede: 'Five everyday percent questions, with the working shown so you can check it.',
+    emoji: '➗',
+    kind: calc('percentage'),
+    howTo: [
+      'Pick the question that matches yours.',
+      'Type in your two numbers.',
+      'Read the answer, with the math written out underneath.',
+    ],
+    about: [
+      '<strong>The three basic formulas.</strong> A percent of a number: percent × number ÷ 100, so 18% of 64 is 11.52. What percent one number is of another: part ÷ whole × 100, so 42 out of 56 is 75%. Percent change: (new − old) ÷ old × 100, so going from 80 to 100 is a 25% increase.',
+      '<strong>Ups and downs don’t cancel out.</strong> Going from 80 to 100 is a 25% increase, but going from 100 back to 80 is only a 20% decrease, because each percent is measured from a different starting number. For the same reason, 20% off followed by another 10% off is 28% off in total, not 30%.',
+      '<strong>Working backwards.</strong> If a jacket costs $60 after 25% off, the old price is not $60 plus 25%. The $60 is 75% of the old price, so divide: 60 ÷ 0.75 = $80. Choose “Undo a percent change” and the calculator does this for you. It also works for taking tax or a raise back out of a total.',
+      '<strong>A shortcut for your head:</strong> percentages can be swapped. 4% of 75 is the same as 75% of 4, which is 3.',
+    ],
+    faq: [
+      { q: 'How do I work out a percent off?', a: 'Choose “Add or take off a percent”, enter the price as the starting number and pick “Taken off”. For example, 25% off $80 is $60, a saving of $20.' },
+      { q: 'What’s the difference between percent and percentage points?', a: 'If a rate goes from 4% to 5%, it rose by 1 percentage point, but that is a 25% increase, because 1 is a quarter of 4. Points are a plain subtraction. Percent change compares the difference with where you started.' },
+      { q: 'Can a percentage be more than 100?', a: 'Yes. 150% of 40 is 60, and going from 20 to 60 is a 200% increase. A positive amount can’t fall by more than 100%, though, since that already takes it to zero.' },
+      { q: 'Why can’t I get a percent change from zero?', a: 'The formula divides by the old number, and dividing by zero has no answer. Give the plain difference instead, such as “up from 0 to 12”.' },
+      { q: 'How are the answers rounded?', a: 'To 4 decimal places at most, or 4 significant digits for answers smaller than 1. Only the number you see is rounded, not the steps before it.' },
+    ],
+    keywords: ['percent', 'percent off', 'discount', 'percent change', 'percentage increase', 'percentage decrease', 'reverse percentage', 'original price', 'sale'],
+    related: ['sales-tax-calculator', 'tip-calculator', 'profit-margin-calculator'],
+    disclaimer: 'money',
+  },
+  {
     slug: 'tip-calculator',
     category: 'money',
     name: 'Tip Calculator',
