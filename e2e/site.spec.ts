@@ -46,6 +46,20 @@ test('every tool and category page renders without errors', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test('percentage calculator switches between questions', async ({ page }) => {
+  await page.goto('/money/percentage-calculator/');
+  const answer = page.locator('.result-main strong');
+  await expect(answer).toHaveText('11.52');
+  await expect(page.locator('[data-field=from]')).toBeHidden();
+  await page.selectOption('select[name=mode]', 'change');
+  await expect(page.locator('[data-field=pct]')).toBeHidden();
+  await page.fill('input[name=to]', '60');
+  await expect(answer).toHaveText('25% decrease'); // 80 to 60
+  await page.selectOption('select[name=mode]', 'reverse');
+  await expect(answer).toHaveText('80'); // 60 after 25% off
+  await expect(page).toHaveURL(/mode=reverse/);
+});
+
 test('calculator updates live and puts inputs in the URL', async ({ page }) => {
   await page.goto('/health/tdee-calculator/');
   await page.selectOption('select[name=units]', 'metric');
