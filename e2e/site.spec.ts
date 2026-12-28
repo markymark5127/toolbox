@@ -127,6 +127,21 @@ test('dev tools work', async ({ page }) => {
   await expect(page.locator('[data-out]')).toHaveValue('aGVsbG8g8J+Riw==');
 });
 
+test('epoxy calculator switches shapes and splits deep pours', async ({ page }) => {
+  await page.goto('/diy/epoxy-resin-calculator/');
+  await expect(page.locator('.result-main strong')).toHaveText('1.05 gal');
+  await expect(page.locator('[data-field=diameter]')).toBeHidden();
+  await page.selectOption('select[name=shape]', 'round');
+  await expect(page.locator('[data-field=length]')).toBeHidden();
+  await page.selectOption('select[name=seal]', 'no');
+  await page.fill('input[name=diameter]', '24');
+  await page.fill('input[name=depth]', '1');
+  await page.fill('input[name=waste]', '0');
+  // pi * 12^2 * 1 = 452.4 cu in / 231 = 1.958 gal, in four 1/4 in layers
+  await expect(page.locator('.result-main strong')).toHaveText('1.96 gal');
+  await expect(page.locator('[data-results]')).toContainText('About 0.25 in deep');
+});
+
 test.describe('unix timestamp converter', () => {
   test.use({ timezoneId: 'America/New_York' });
   test('converts both ways and reads ?ts= links', async ({ page }) => {

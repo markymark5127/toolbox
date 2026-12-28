@@ -25,6 +25,53 @@ describe('every calculator', () => {
   }
 });
 
+describe('epoxy resin', () => {
+  const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label.startsWith(label)) : undefined);
+  const mold = { shape: 'rect', length: 48, width: 24, depth: 0.125, count: 1, seal: 'no', maxPour: 0.25, ratio: '1', waste: 0 };
+
+  it('matches the hand-worked 48x24 table top', () => {
+    // 48*24*0.125 = 144 in3 / 231 = 0.6234 gal; seal 8 sq ft / 24 = 0.3333 gal; (0.9567)*1.1 = 1.0524 gal
+    const o = run('epoxy-resin', { ...mold, seal: 'yes', waste: 10 });
+    expect(main(o)).toBe('1.05 gal');
+    expect(row(o, 'Mixed epoxy')?.note).toContain('135 fl oz, or 3.98 liters'); // 134.7 oz
+    expect(row(o, 'Resin')?.value).toBe('67.4 fl oz');
+    expect(row(o, 'Hardener')?.value).toBe('67.4 fl oz');
+    expect(row(o, 'Seal coat')?.value).toBe('46.9 fl oz'); // 0.36667 * 128
+    expect(row(o, 'Main pour')?.value).toBe('87.8 fl oz'); // 0.68571 * 128
+    expect(row(o, 'Surface area')?.value).toBe('8.0 sq ft');
+  });
+  it('one gallon covers 12.8 sq ft at 1/8 in and 6.4 at 1/4 in', () => {
+    // The 1/4 in figure is also the one printed on TotalBoat's instruction sheet.
+    const area = (sqft: number, depth: number) => main(run('epoxy-resin', { ...mold, shape: 'area', area: sqft, depth }));
+    expect(area(12.834, 0.125)).toBe('1.00 gal');
+    expect(area(6.417, 0.25)).toBe('1.00 gal');
+  });
+  it('splits a river table into pours and a 2:1 mix', () => {
+    // 60*8*1.5 = 720 in3 / 231 = 3.1169 gal; hardener is a third; 1.5 in at 1 in per pour = 2 pours
+    const o = run('epoxy-resin', { ...mold, length: 60, width: 8, depth: 1.5, maxPour: 1, ratio: '2' });
+    expect(main(o)).toBe('3.12 gal');
+    expect(row(o, 'Resin')?.value).toBe('2.08 gal');
+    expect(row(o, 'Hardener')?.value).toBe('1.04 gal');
+    expect(row(o, 'Number of pours')).toMatchObject({ value: '2', note: expect.stringContaining('0.75 in deep and 1.56 gal each') });
+    expect(row(o, 'Seal coat')).toBeUndefined();
+  });
+  it('does not add a pour for exact multiples, and skips the row with no limit', () => {
+    expect(row(run('epoxy-resin', { ...mold, depth: 0.3, maxPour: 0.1 }), 'Number of pours')?.value).toBe('3');
+    // 1/4 in under a 1/8 in limit: the depth must not round up past the limit
+    expect(row(run('epoxy-resin', { ...mold, depth: 0.25, maxPour: 0.125 }), 'Number of pours')).toMatchObject({ value: '2', note: expect.stringContaining('About 0.125 in deep') });
+    expect(row(run('epoxy-resin', { ...mold, maxPour: '' }), 'Number of pours')).toBeUndefined();
+  });
+  it('handles round pieces and several at once', () => {
+    // 4 coasters: pi*2^2*0.25*4 = 12.566 in3 / 231 * 128 = 6.96 fl oz
+    expect(main(run('epoxy-resin', { ...mold, shape: 'round', diameter: 4, depth: 0.25, count: 4 }))).toBe('7.0 fl oz');
+  });
+  it('rejects missing sizes', () => {
+    expect(run('epoxy-resin', { ...mold, width: '' }).ok).toBe(false);
+    expect(run('epoxy-resin', { ...mold, depth: 0 }).ok).toBe(false);
+    expect(run('epoxy-resin', { ...mold, count: 0 }).ok).toBe(false);
+  });
+});
+
 describe('health', () => {
   it('BMR uses Mifflin-St Jeor', () => {
     // 30yo male, 80kg, 180cm: 10*80 + 6.25*180 - 5*30 + 5 = 1780
