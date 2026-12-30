@@ -7,7 +7,7 @@ export const CATEGORIES: Category[] = [
   { id: 'health', name: 'Health', emoji: '💪', blurb: 'BMR, TDEE, BMI and weight-loss estimates.' },
   { id: 'money', name: 'Money', emoji: '💵', blurb: 'Tips, sales tax, profit margins and freelance rates.' },
   { id: 'diy', name: 'Home & DIY', emoji: '🏠', blurb: 'Concrete, paint and other project materials.' },
-  { id: 'gaming', name: 'Gaming', emoji: '🎮', blurb: 'Sensitivity converters, eDPI and cm/360.' },
+  { id: 'gaming', name: 'Gaming', emoji: '🎮', blurb: 'Sensitivity converters, eDPI, cm/360 and Discord timestamps.' },
   { id: 'dev', name: 'Developer', emoji: '🧑‍💻', blurb: 'JSON, Base64, JWT and other quick dev utilities.' },
 ];
 

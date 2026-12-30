@@ -23,6 +23,7 @@ export type ToolKind =
   | { type: 'base64' }
   | { type: 'jwt-decode' }
   | { type: 'unix-timestamp' }
+  | { type: 'discord-timestamp' }
   | { type: 'media'; mode: 'audio' | 'trim' | 'convert' };
 
 export interface Tool {

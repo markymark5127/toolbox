@@ -1,0 +1,176 @@
+<div class="dts" data-dts>
+  <section class="card" aria-labelledby="dts-make-h">
+    <h2 id="dts-make-h" class="dts-h">Pick a date and time</h2>
+    <div class="dts-fields">
+      <label class="field">
+        <span>Date and time</span>
+        <div class="input-wrap">
+          <input type="datetime-local" step="1" data-when />
+        </div>
+      </label>
+      <label class="field">
+        <span>Time zone of that time</span>
+        <div class="input-wrap">
+          <select data-zone></select>
+        </div>
+      </label>
+    </div>
+    <div class="btn-row dts-quick">
+      <button type="button" class="btn" data-now>Now</button>
+      <button type="button" class="btn" data-add="3600">+1 hour</button>
+      <button type="button" class="btn" data-add="86400">+1 day</button>
+    </div>
+    <div data-note aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="dts-out-h">
+    <h2 id="dts-out-h" class="dts-h">Copy a style into Discord</h2>
+    <div class="results" data-out></div>
+    <p class="note">Previews use this device’s language and time zone. In Discord, each reader sees their own.</p>
+  </section>
+
+  <section class="card" aria-labelledby="dts-read-h">
+    <h2 id="dts-read-h" class="dts-h">Read a tag</h2>
+    <label class="field">
+      <span>Paste a Discord timestamp</span>
+      <div class="input-wrap">
+        <input type="text" data-tag autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="<t:1700000000:R>" />
+      </div>
+    </label>
+    <div class="results" data-tag-out aria-live="polite"></div>
+  </section>
+</div>
+
+<script>
+  import { DISCORD_STYLES, discordTag, parseDiscordTag, previewStyle, zonedInputValue, zonedToMs } from '../../lib/discord';
+  import { esc } from '../../lib/files';
+
+  document.querySelectorAll<HTMLElement>('[data-dts]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
+    const when = $<HTMLInputElement>('[data-when]');
+    const zone = $<HTMLSelectElement>('[data-zone]');
+    const note = $('[data-note]');
+    const out = $('[data-out]');
+    const tag = $<HTMLInputElement>('[data-tag]');
+    const tagOut = $('[data-tag-out]');
+    const err = (m: string) => `<div class="alert alert-err">${esc(m)}</div>`;
+
+    const local = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+    const others = ['UTC', ...all.filter((z) => z !== 'UTC')].filter((z) => z !== local);
+    zone.add(new Option(`Your time zone (${local})`, local, true, true));
+    for (const z of others) zone.add(new Option(z.replace(/_/g, ' '), z));
+
+    let ms: number | null = null;
+    const render = (updateUrl = true) => {
+      note.innerHTML = '';
+      try {
+        const r = zonedToMs(when.value, zone.value);
+        ms = r.ms;
+        if (r.repeated) note.innerHTML = '<div class="alert">Clocks go back that day, so this time happens twice. We used the first one.</div>';
+        out.innerHTML = DISCORD_STYLES.map(({ code, label }) => {
+          const t = discordTag(r.ms, code);
+          return (
+            `<div class="result-row dts-row" data-style="${code}"><div><span>${esc(label)}</span>` +
+            `<strong data-preview>${esc(previewStyle(r.ms, code, Date.now()))}</strong><code>${esc(t)}</code></div>` +
+            `<button type="button" class="btn btn-sm" data-copy="${esc(t)}" aria-label="Copy ${esc(label)}">Copy</button></div>`
+          );
+        }).join('');
+        if (updateUrl) history.replaceState(null, '', `?ts=${Math.floor(r.ms / 1000)}`);
+      } catch (e) {
+        ms = null;
+        out.innerHTML = '';
+        note.innerHTML = err((e as Error).message);
+      }
+    };
+    const setTime = (t: number, updateUrl = true) => {
+      when.value = zonedInputValue(t, zone.value);
+      render(updateUrl);
+    };
+
+    when.addEventListener('input', () => render());
+    zone.addEventListener('change', () => render());
+    $('[data-now]').addEventListener('click', () => setTime(Date.now()));
+    root.querySelectorAll<HTMLElement>('[data-add]').forEach((b) =>
+      b.addEventListener('click', () => setTime((ms ?? Date.now()) + Number(b.dataset.add) * 1000)),
+    );
+    // Keep the countdown preview honest while the page stays open.
+    setInterval(() => {
+      const el = out.querySelector('[data-style="R"] [data-preview]');
+      if (el && ms !== null) el.textContent = previewStyle(ms, 'R', Date.now());
+    }, 1000);
+
+    out.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+      if (!b) return;
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy || '');
+        b.textContent = 'Copied';
+      } catch {
+        b.textContent = 'Failed';
+        note.innerHTML = err('Couldn’t copy — select the tag and copy it by hand.');
+      }
+      setTimeout(() => (b.textContent = 'Copy'), 1500);
+    });
+
+    tag.addEventListener('input', () => {
+      if (!tag.value.trim()) return (tagOut.innerHTML = '');
+      try {
+        const t = parseDiscordTag(tag.value);
+        const row = (label: string, value: string, main = false) =>
+          `<div class="result-row${main ? ' result-main' : ''}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
+        tagOut.innerHTML =
+          row('Shows as', previewStyle(t.ms, t.code, Date.now()), true) +
+          row('Your time', previewStyle(t.ms, 'F', Date.now())) +
+          row('UTC', previewStyle(t.ms, 'F', Date.now(), undefined, 'UTC'));
+      } catch (e) {
+        tagOut.innerHTML = err((e as Error).message);
+      }
+    });
+
+    // Start from the link, or an hour from now on the minute.
+    const fromUrl = new URLSearchParams(location.search).get('ts') ?? '';
+    const linked = /^\d{1,12}$/.test(fromUrl) ? Number(fromUrl) * 1000 : NaN;
+    const start = linked < Date.UTC(9999, 11, 31) ? linked : Math.floor(Date.now() / 60_000) * 60_000 + 3_600_000;
+    setTime(start, false);
+  });
+</script>
+
+<style>
+  .dts,
+  .dts-fields {
+    display: grid;
+    gap: 14px;
+  }
+  .dts-h {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  .dts-quick {
+    margin: 14px 0 0;
+  }
+  .dts :global(.alert) {
+    margin-top: 12px;
+  }
+  .dts :global(.dts-row) {
+    flex-direction: row;
+    align-items: center;
+  }
+  .dts :global(.dts-row > div) {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .dts :global(.dts-row strong) {
+    text-align: left;
+  }
+  .dts :global(.dts-row code) {
+    word-break: break-all;
+    user-select: all;
+  }
+  .dts :global(.dts-row .btn) {
+    flex: none;
+    min-width: 76px;
+    min-height: var(--tap);
+  }
+</style>

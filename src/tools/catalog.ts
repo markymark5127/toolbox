@@ -402,6 +402,37 @@ const gamingTools: Tool[] = [
     keywords: ['dpi', 'sens', 'cm/360', 'mouse'],
     related: ['sensitivity-converter'],
   },
+  {
+    slug: 'discord-timestamp-generator',
+    category: 'gaming',
+    name: 'Discord Timestamp Generator',
+    title: 'Discord Timestamp Generator — Every Style, Any Time Zone',
+    description: 'Make Discord timestamps that show each reader their own local time. Pick a date and time zone, preview all 9 styles and copy the tag, countdown included.',
+    lede: 'Post one time that everyone on your server sees in their own time zone.',
+    emoji: '🕒',
+    kind: { type: 'discord-timestamp' },
+    howTo: [
+      'Pick the date and time of your event.',
+      'Choose the time zone that time is in. It starts on yours.',
+      'Find the style you like and tap Copy.',
+      'Paste the tag into a Discord message and send it. It turns into a date when the message is posted.',
+    ],
+    about: [
+      'A Discord timestamp is a short tag such as <code>&lt;t:1700000000:R&gt;</code>. The number is Unix time: the seconds since midnight UTC on 1 January 1970. The letter picks the style. Discord swaps the tag for a date in each reader’s own time zone and language, so nobody has to work out what “8 PM Eastern” means for them.',
+      'Worked example: 5:13:20 PM on 14 November 2023 in New York is 22:13:20 UTC, which is 1,700,000,000 seconds. In Tokyo the same tag reads 7:13 AM on 15 November.',
+      'There are nine styles. <code>t</code> and <code>T</code> show a time, <code>d</code> and <code>D</code> a date, and <code>f</code> and <code>F</code> a long date with a time. <code>s</code> and <code>S</code> show a short date with a time; many older guides leave these two out. <code>R</code> shows how far away it is, like “in 2 hours”, and keeps itself up to date. For events, <code>F</code> followed by <code>R</code> works well: people see both the date and the countdown.',
+      'Daylight saving is handled for the date you pick, not for today. If clocks skip your time that day, you’ll get a warning instead of a wrong tag. This is an independent tool, not made or endorsed by Discord.',
+    ],
+    faq: [
+      { q: 'Why does my timestamp show the wrong time?', a: 'Usually the time zone was wrong when the tag was made. Check the “Time zone of that time” menu, then paste your tag into “Read a tag” to see what it means in your time and in UTC.' },
+      { q: 'Why does my timestamp show a date thousands of years away?', a: 'The number is probably in milliseconds. Discord needs seconds, which is 10 digits for today’s dates. If yours has 13 digits, remove the last three.' },
+      { q: 'What happens if I leave the letter off?', a: 'A tag like <t:1700000000> works too. Discord shows it in the same style as f: the long date and the time.' },
+      { q: 'Can I make Discord show 24-hour time?', a: 'Not from the tag. Each reader’s own Discord settings decide that. For example, English (US) shows 10:13 PM and English (UK) shows 22:13.' },
+      { q: 'Will the countdown update by itself?', a: 'Yes. The R style changes as time passes, from “in 2 hours” to “2 hours ago”, without editing the message.' },
+    ],
+    keywords: ['hammertime', 'discord time', 'time zone', 'timezone', 'countdown', 'epoch', 'event', 'raid', 'server'],
+    related: ['unix-timestamp'],
+  },
 ];
 
 const devTools: Tool[] = [
@@ -489,7 +520,7 @@ const devTools: Tool[] = [
       },
     ],
     keywords: ['epoch', 'unix time', 'posix', 'timestamp', 'date', 'utc', 'milliseconds', 'convert time', 'iso 8601'],
-    related: ['jwt-decoder', 'json-formatter'],
+    related: ['jwt-decoder', 'json-formatter', 'discord-timestamp-generator'],
   },
 ];
 
