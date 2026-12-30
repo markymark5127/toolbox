@@ -426,7 +426,7 @@ const gamingTools: Tool[] = [
     faq: [
       { q: 'Why does my timestamp show the wrong time?', a: 'Usually the time zone was wrong when the tag was made. Check the “Time zone of that time” menu, then paste your tag into “Read a tag” to see what it means in your time and in UTC.' },
       { q: 'Why does my timestamp show a date thousands of years away?', a: 'The number is probably in milliseconds. Discord needs seconds, which is 10 digits for today’s dates. If yours has 13 digits, remove the last three.' },
-      { q: 'What happens if I leave the letter off?', a: 'A tag like <t:1700000000> works too. Discord shows it in the same style as f: the long date and the time.' },
+      { q: 'What happens if I leave the letter off?', a: 'A tag with just the number works too: <code>&lt;t:1700000000&gt;</code>. Discord shows it in the same style as f: the long date and the time.' },
       { q: 'Can I make Discord show 24-hour time?', a: 'Not from the tag. Each reader’s own Discord settings decide that. For example, English (US) shows 10:13 PM and English (UK) shows 22:13.' },
       { q: 'Will the countdown update by itself?', a: 'Yes. The R style changes as time passes, from “in 2 hours” to “2 hours ago”, without editing the message.' },
     ],

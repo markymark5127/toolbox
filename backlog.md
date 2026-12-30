@@ -43,6 +43,13 @@ Notes dated 2026-12 come from a general web search, not a Google rank tracker, s
 | Remove EXIF / location data | image | 3 | 4 | 2 | 2 | 12.0 | Privacy angle fits the brand |
 | Video to GIF | video | 4 | 2 | 2 | 3 | 5.3 | Mediabunny decode + gif encoder |
 
+## Recurring maintenance
+
+- **January each year:** review money tools for anything year-specific.
+- **Quarterly:** `npm outdated`, update dependencies, run full tests.
+
+## New ideas, 2026-12-30
+
 Rechecked 2026-12-30. Compound interest: Winnable 2→1, so its score is now 10.0, not 20.0. TransUnion, NerdWallet, Investor.gov, Nasdaq, Bankrate and Wise fill the results. Macro, body fat, mulch, tile, UUID, image to Base64, board & batten and appliance running cost are unchanged.
 
 New on 2026-12-30. Kept in their own table so this merges cleanly with the open PRs; count these when picking the next tool, and fold them into the main table once those are merged. No search volume was found for any of them, so Demand is a cautious guess.
@@ -58,11 +65,6 @@ New on 2026-12-30. Kept in their own table so this merges cleanly with the open 
 | TV size and viewing distance | everyday | 3 | 1 | 4 | 1 | 12.0 | New 2026-12-30. Screen size from distance and viewing angle. RTINGS, Samsung, Which? and Crutchfield fill the results. Peaks before the Super Bowl. Needs a category. |
 | PX to REM | dev | 2 | 2 | 3 | 1 | 12.0 | New 2026-12-30. Any root size, with a table. BrowserStack, Elementor and Katalon rank beside small dev sites. |
 | Minecraft circle generator | gaming | 3 | 3 | 2 | 2 | 9.0 | New 2026-12-30. Pixel grid for circles and ovals, with a block count. Mostly game-server hosts and small tool sites, plus Omni and GeeksforGeeks. |
-
-## Recurring maintenance
-
-- **January each year:** review money tools for anything year-specific.
-- **Quarterly:** `npm outdated`, update dependencies, run full tests.
 
 ## Shipped
 - 2026-12-19 — Audio & Video category: Video to MP3 (MP3/WAV/M4A, optional section), Trim Video & Audio (fast copy or exact cut), Video Converter (MP4/WebM/MOV). Mediabunny + WebCodecs instead of ffmpeg.wasm (its 31 MB core is over Cloudflare's 25 MiB asset limit). Files only — no URL downloading (YouTube ToS / AdSense policy).
