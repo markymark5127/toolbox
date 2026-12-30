@@ -156,6 +156,43 @@ test.describe('unix timestamp converter', () => {
   });
 });
 
+test.describe('discord timestamp generator', () => {
+  test.use({ timezoneId: 'America/New_York', permissions: ['clipboard-read', 'clipboard-write'] });
+  test('makes, copies and reads tags', async ({ page }) => {
+    await page.goto('/gaming/discord-timestamp-generator/');
+    const rows = page.locator('[data-out] .dts-row');
+    await expect(rows).toHaveCount(9); // starts filled in
+    const relative = page.locator('[data-style="R"]');
+
+    // 17:13:20 in New York is 07:13:20 the next day in Tokyo.
+    await page.fill('[data-when]', '2023-11-14T17:13:20');
+    await expect(relative).toContainText('<t:1700000000:R>');
+    await page.selectOption('[data-zone]', 'Asia/Tokyo');
+    await page.fill('[data-when]', '2023-11-15T07:13:20');
+    await expect(relative).toContainText('<t:1700000000:R>');
+    await expect(page).toHaveURL(/\?ts=1700000000$/);
+    await relative.getByRole('button').click();
+    await expect(relative.getByRole('button')).toHaveText('Copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<t:1700000000:R>');
+    await page.click('[data-add="86400"]');
+    await expect(relative).toContainText('<t:1700086400:R>');
+
+    // A time skipped by daylight saving gives a warning, not a wrong tag.
+    await page.selectOption('[data-zone]', 'America/New_York');
+    await page.fill('[data-when]', '2026-03-08T02:30:00');
+    await expect(page.locator('[data-note] .alert-err')).toBeVisible();
+    await expect(rows).toHaveCount(0);
+
+    await page.fill('[data-tag]', '<t:1700000000:T>');
+    await expect(page.locator('[data-tag-out] .result-main')).toContainText('5:13:20');
+    await page.fill('[data-tag]', 'nope');
+    await expect(page.locator('[data-tag-out] .alert-err')).toBeVisible();
+
+    await page.goto('/gaming/discord-timestamp-generator/?ts=1700000000');
+    await expect(page.locator('[data-when]')).toHaveValue('2023-11-14T17:13:20');
+  });
+});
+
 test('PWA basics are served', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest.display).toBe('standalone');

@@ -48,10 +48,29 @@ Notes dated 2026-12 come from a general web search, not a Google rank tracker, s
 - **January each year:** review money tools for anything year-specific.
 - **Quarterly:** `npm outdated`, update dependencies, run full tests.
 
+## New ideas, 2026-12-30
+
+Rechecked 2026-12-30. Compound interest: Winnable 2→1, so its score is now 10.0, not 20.0. TransUnion, NerdWallet, Investor.gov, Nasdaq, Bankrate and Wise fill the results. Macro, body fat, mulch, tile, UUID, image to Base64, board & batten and appliance running cost are unchanged.
+
+New on 2026-12-30. Kept in their own table so this merges cleanly with the open PRs; count these when picking the next tool, and fold them into the main table once those are merged. No search volume was found for any of them, so Demand is a cautious guess.
+
+| Tool | Category | Demand | Winnable | Ad value | Effort | Score | Notes |
+|---|---|---|---|---|---|---|---|
+| Candle wax & fragrance oil | diy | 2 | 3 | 3 | 1 | 18.0 | New 2026-12-30. Wax and oil weight from jar size, count and fragrance load. Candle suppliers and small maker sites rank; no Omni or Inch on the page. |
+| URL encoder / decoder | dev | 3 | 2 | 3 | 1 | 18.0 | New 2026-12-30. Text or whole URL, plus a query-string breakdown. Zoho, Geekflare and jam.dev rank beside many tiny dev sites. Pairs with Base64. |
+| Wall framing (studs, plates) | diy | 3 | 3 | 4 | 2 | 18.0 | New 2026-12-30. Studs at 16 or 24 in, plates, corners and openings. Angi, Housecall Pro, Omni and Inch lead, with several tiny sites behind them. Pairs with drywall. |
+| Curtain size (width, length, panels) | diy | 2 | 2 | 4 | 1 | 16.0 | New 2026-12-30. Panels from rod width and fullness. Omni holds the calculator spots; the rest are retailer how-to guides (Dunelm, Home Depot, Wayfair). |
+| Generator size (watts) | diy | 3 | 2 | 5 | 2 | 15.0 | New 2026-12-30. Running watts plus the largest starting surge, using the user's own label figures. Home Depot, Lowe's, Cummins and Bob Vila lead. Winter storms. |
+| Raised bed soil | diy | 3 | 2 | 4 | 2 | 12.0 | New 2026-12-30. Bags and a soil mix for several beds. Almanac, Gardener's Supply, Omni and Eartheasy lead. Overlaps mulch / topsoil, so make it a mode there unless it adds enough. |
+| TV size and viewing distance | everyday | 3 | 1 | 4 | 1 | 12.0 | New 2026-12-30. Screen size from distance and viewing angle. RTINGS, Samsung, Which? and Crutchfield fill the results. Peaks before the Super Bowl. Needs a category. |
+| PX to REM | dev | 2 | 2 | 3 | 1 | 12.0 | New 2026-12-30. Any root size, with a table. BrowserStack, Elementor and Katalon rank beside small dev sites. |
+| Minecraft circle generator | gaming | 3 | 3 | 2 | 2 | 9.0 | New 2026-12-30. Pixel grid for circles and ovals, with a block count. Mostly game-server hosts and small tool sites, plus Omni and GeeksforGeeks. |
+
 ## Shipped
 - 2026-12-19 — Audio & Video category: Video to MP3 (MP3/WAV/M4A, optional section), Trim Video & Audio (fast copy or exact cut), Video Converter (MP4/WebM/MOV). Mediabunny + WebCodecs instead of ffmpeg.wasm (its 31 MB core is over Cloudflare's 25 MiB asset limit). Files only — no URL downloading (YouTube ToS / AdSense policy).
 - 2026-12-18 — EPUB Cleaner for Kindle
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).
+- 2026-12-30 — Discord timestamp generator (gaming): 9 styles with previews, any time zone, daylight-saving checks, tag reader (score 24.0 = 3 × 4 × 2 ÷ 1). New idea this run. No search volume found, so Demand is a guess. Results are mostly small tool sites, game hosts and GitHub projects.
 - 2026-12-18 — Unix timestamp converter (dev): epoch ↔ date, auto-detects s/ms/µs/ns, local + UTC (score 27.0).
 - 2026-12-22 — Drywall calculator (diy): sheets, joint compound, tape and screws from room size or measured area, 5 sheet sizes (score 24.0).
