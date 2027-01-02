@@ -85,6 +85,17 @@ test('converts PNG to JPG in the browser', async ({ page }) => {
   expect([bytes[0], bytes[1]]).toEqual([0xff, 0xd8]); // JPEG magic
 });
 
+test('3D print cost calculator switches from cost to selling price', async ({ page }) => {
+  await page.goto('/diy/3d-print-cost-calculator/');
+  await expect(page.locator('.result-main strong')).toHaveText('$1.37');
+  await expect(page.locator('[data-field=markup]')).toBeHidden();
+  await page.selectOption('select[name=mode]', 'sell');
+  await expect(page.locator('[data-field=markup]')).toBeVisible();
+  await expect(page.locator('.result-main strong')).toHaveText('$6.45');
+  await page.fill('input[name=fee]', '0');
+  await expect(page.locator('.result-main strong')).toHaveText('$5.81'); // 3.871 x 1.5
+});
+
 test('makes one PDF from images', async ({ page }) => {
   await page.goto('/image/png-to-pdf/');
   await page.setInputFiles('[data-imgconv] input[type=file]', [fixture('sample.png'), fixture('sample.png')]);

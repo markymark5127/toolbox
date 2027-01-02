@@ -1,5 +1,25 @@
 # Tool backlog
 
+## New ideas, 2027-01-02
+
+Rechecked 2027-01-02, scores unchanged: macro, body fat, mulch, tile, UUID, image to Base64, board & batten, appliance running cost and date difference. The same kinds of sites still lead each search.
+
+Kept in their own table so this merges cleanly with the open PRs; count these when picking the next tool, and fold them into the main table once those are merged. No search volume was found for any of them, so Demand is a guess.
+
+| Tool | Category | Demand | Winnable | Ad value | Effort | Score | Notes |
+|---|---|---|---|---|---|---|---|
+| Pizza dough (baker’s percentages) | everyday | 3 | 4 | 2 | 1 | 24.0 | New 2027-01-02. Flour, water, salt and yeast from ball count, weight and hydration. Nearly all small recipe and tool sites, plus GigaCalculator. Needs a category. |
+| Robux after the marketplace fee | gaming | 3 | 4 | 2 | 1 | 24.0 | New 2027-01-02. What you receive after the 30% cut, and what to charge to end up with a set amount. Small gaming and tool sites fill the results. Confirm the current fee with Roblox first. Many users are children, so think about ads. |
+| Subwoofer box volume | diy | 2 | 3 | 3 | 1 | 18.0 | New 2027-01-02. Net cubic feet after wood thickness and driver displacement. MTX, Crutchfield and Omni lead, beside old car-audio pages. |
+| Cross stitch fabric size | diy | 2 | 4 | 2 | 1 | 16.0 | New 2027-01-02. Finished size from stitch count and fabric count, plus a border. Omni ranks beside many craft shops and blogs. |
+| Quilt binding | diy | 2 | 3 | 2 | 1 | 12.0 | New 2027-01-02. Strips and yardage from quilt size. Omni and Missouri Star lead, with quilt shops and a university extension behind them. |
+| Baluster spacing | diy | 3 | 2 | 4 | 2 | 12.0 | New 2027-01-02. Equal gaps that stay under a maximum the user enters. Decks.com, Omni, Inch and Angi lead. Point to local code. Build before deck season. |
+| Blanket yarn and stitch count | diy | 3 | 2 | 2 | 1 | 12.0 | New 2027-01-02. Chains and rows from gauge and blanket size. Easy Crochet, The Crochet Crowd and Jimmy Beans Wool lead. Winter craft. |
+| Sleep cycle / bedtime | health | 4 | 1 | 3 | 1 | 12.0 | New 2027-01-02. Sleep Foundation, Calm, Pearson, calculator.net and Omni fill the results. Would need the health disclaimer. |
+| Seed starting dates | diy | 3 | 2 | 3 | 2 | 9.0 | New 2027-01-02. Weeks before a frost date the user enters. Johnny’s, Almanac, Park Seed and other seed sellers lead. Needs a sourced table. Jan–Mar. |
+
+## Main backlog
+
 Scored 1–5 each. **Score = Demand × Winnable × Ad value ÷ Effort.** Higher is better.
 Demand/Winnable start as estimates — replace with keyword data (volume, difficulty) and Search Console impressions as they come in.
 Notes dated 2026-12 come from a general web search, not a Google rank tracker, so treat Winnable as a rough read.
@@ -50,6 +70,7 @@ Notes dated 2026-12 come from a general web search, not a Google rank tracker, s
 
 ## Shipped
 - 2026-12-19 — Audio & Video category: Video to MP3 (MP3/WAV/M4A, optional section), Trim Video & Audio (fast copy or exact cut), Video Converter (MP4/WebM/MOV). Mediabunny + WebCodecs instead of ffmpeg.wasm (its 31 MB core is over Cloudflare's 25 MiB asset limit). Files only — no URL downloading (YouTube ToS / AdSense policy).
+- 2027-01-02 — 3D print cost calculator (diy): filament, electricity, printer wear, failed prints, cost per piece, and a selling price after fees (score 27.0 = 3 × 3 × 3 ÷ 1). New idea this run. No search volume found, so Demand is a guess. Omni, Prusa and Meshy rank beside several small dedicated sites.
 - 2026-12-18 — EPUB Cleaner for Kindle
 
 - 2026-12-18 — Initial launch: 35 tools (image conversion pairs, compress, resize, merge/split PDF, BMR, TDEE, BMI, weight-loss timeline, tip, sales tax, profit margin, freelance rate, concrete, paint, sensitivity converter, eDPI, JSON formatter, Base64, JWT decoder).

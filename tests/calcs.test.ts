@@ -139,6 +139,47 @@ describe('home & diy', () => {
       expect(run('drywall', { mode: 'area', wallArea: 0, ceilingArea: 0 }).ok).toBe(false);
     });
   });
+  describe('3d print cost', () => {
+    const row = (o: CalcOutput, label: string) => (o.ok ? o.rows.find((r) => r.label.startsWith(label))?.value : undefined);
+    const print = { mode: 'cost', grams: 50, hours: 3, minutes: 0, pieces: 1, spool: 20, spoolWeight: 1000, watts: 100, rate: 0.18, printer: 300, life: 5000, fail: 10 };
+
+    it('matches the hand-worked 50 g, 3-hour print', () => {
+      // 50/1000*20 = 1.00; 0.1 kW*3 h*0.18 = 0.054; 300/5000*3 = 0.18; sum 1.234; /0.9 = 1.3711
+      const o = run('3d-print-cost', print);
+      expect(main(o)).toBe('$1.37');
+      expect(row(o, 'Filament')).toBe('$1.00');
+      expect(row(o, 'Electricity')).toBe('$0.05');
+      expect(row(o, 'Printer wear')).toBe('$0.18');
+      expect(row(o, 'Share of failed prints')).toBe('$0.14');
+      expect(main(run('3d-print-cost', { ...print, fail: 0 }))).toBe('$1.23');
+    });
+    it('half of prints failing doubles the cost', () => {
+      // 1.234 / 0.5 = 2.468, where adding 50% would wrongly give 1.851
+      expect(main(run('3d-print-cost', { ...print, fail: 50 }))).toBe('$2.47');
+    });
+    it('splits a full plate and adds minutes', () => {
+      // 200/750*30 = 8; 0.12*10.5*0.2 = 0.252; no wear, no failures; 8.252/4 = 2.063
+      const o = run('3d-print-cost', { ...print, grams: 200, spool: 30, spoolWeight: 750, hours: 10, minutes: 30, watts: 120, rate: 0.2, printer: 0, life: '', fail: 0, pieces: 4 });
+      expect(main(o)).toBe('$2.06');
+      expect(row(o, 'Whole print (4 pieces)')).toBe('$8.25');
+      expect(row(o, 'Printer wear')).toBeUndefined();
+    });
+    it('sets a price that still leaves the markup after fees', () => {
+      const sell = { ...print, mode: 'sell', labor: 10, wage: 15, extras: 0, markup: 50, fee: 10 };
+      // 1.3711 + 2.50 = 3.8711; x1.5 = 5.8067; /0.9 = 6.4519; fee 0.6452; profit 3.8711*0.5 = 1.9356
+      const o = run('3d-print-cost', sell);
+      expect(main(o)).toBe('$6.45');
+      expect(row(o, 'Selling fees')).toBe('$0.65');
+      expect(row(o, 'Profit')).toBe('$1.94');
+      // Two pieces: (1.3711 + 2.50)/2 + 1 = 2.9356; x1.5 /0.9 = 4.8926
+      expect(main(run('3d-print-cost', { ...sell, pieces: 2, extras: 1 }))).toBe('$4.89');
+    });
+    it('rejects missing or impossible numbers', () => {
+      const cases: CalcValues[] = [{ grams: '' }, { hours: 0 }, { spoolWeight: 0 }, { pieces: 0 }, { life: 0 }, { fail: 100 }, { mode: 'sell', fee: 100 }];
+      for (const bad of cases)
+        expect(run('3d-print-cost', { ...print, ...bad }).ok, JSON.stringify(bad)).toBe(false);
+    });
+  });
 });
 
 describe('gaming', () => {

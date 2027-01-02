@@ -298,6 +298,37 @@ const moneyTools: Tool[] = [
 
 const homeTools: Tool[] = [
   {
+    slug: '3d-print-cost-calculator',
+    category: 'diy',
+    name: '3D Print Cost Calculator',
+    title: '3D Print Cost Calculator — Filament, Power & Price',
+    description: 'Find what a 3D print really costs: filament, electricity, printer wear and failed prints. Then get a selling price that covers your time and fees.',
+    lede: 'What a print really costs you, and what to charge if you sell it.',
+    emoji: '🖨️',
+    kind: calc('3d-print-cost'),
+    howTo: [
+      'Slice your model, then copy the grams of filament and the print time.',
+      'Enter your spool price, electricity price and printer price.',
+      'Printing several at once? Enter the number of pieces to get the cost of each.',
+      'To sell it, switch to “A price to sell it for” and add your time, markup and fees.',
+    ],
+    about: [
+      '<strong>The formula:</strong> filament is grams ÷ grams on the spool × spool price. Electricity is watts ÷ 1,000 × hours × your price per kWh. Printer wear is the printer’s price ÷ its life in hours × print hours. Example: a 50 g, 3-hour print from a $20 spool uses $1.00 of filament, $0.05 of electricity (100 W at $0.18) and $0.18 of wear on a $300 printer that lasts 5,000 hours. That’s $1.23.',
+      '<strong>Failed prints:</strong> if 1 print in 10 fails, 9 good prints have to pay for 10. So we divide by 0.9, which turns $1.23 into $1.37. Adding 10% instead comes out slightly low, and the gap grows quickly as failures go up. This assumes a failed print wastes the full filament and time, so it errs on the safe side if you catch failures early.',
+      '<strong>Printer power:</strong> the number on the power supply is a maximum, and the average is much lower. <a href="https://wiki.bambulab.com/en/general/power-consumption" rel="noopener">Bambu Lab’s own tests</a> list 80 to 110 W for PLA on its A1, P1 and X1 printers, and 140 to 200 W for ABS on the A1, P1 and X1. <a href="https://blog.prusa3d.com/3d-printing-price-calculator_38905/" rel="noopener">Prusa gives</a> about 100 W for the MK3S. A plug-in power meter will tell you exactly.',
+      '<strong>Selling price:</strong> we add up the printing cost, your time and any extras, then add the markup, then divide by what’s left after fees. Fees are taken from the full sale price, so adding them on top of your cost would leave you short. With 10 minutes at $15 an hour, a 50% markup and 10% in fees, the $1.37 print sells for $6.45 and leaves $1.94 in profit.',
+    ],
+    faq: [
+      { q: 'How much does it cost to 3D print something?', a: 'Small prints often cost a dollar or two in materials and power. Filament is usually the largest part: at $20 per kilogram, every 50 g costs $1. Your time is normally worth far more than the plastic.' },
+      { q: 'How much electricity does a 3D printer use?', a: 'At an average of 100 W, a 10-hour print uses 1 kWh, which is 18 cents at $0.18 per kWh. ABS and other materials that need a hot bed use more, and so do very large printers.' },
+      { q: 'How much should I charge for a 3D print?', a: 'At least your printing cost plus pay for your time and the selling fees, with a markup on top. Switch to “A price to sell it for” to work it out, then compare it with similar items for sale.' },
+      { q: 'My slicer shows meters of filament, not grams. What do I do?', a: 'For 1.75 mm PLA, one meter weighs about 3 g, so multiply the meters by 3. Most slicers also show grams once you’ve picked a filament.' },
+      { q: 'Does it work for resin printers?', a: 'Yes, if you use the same unit for both amounts. Enter the milliliters your slicer shows as “Filament used” and the milliliters in the bottle as “Filament on the spool”. Put gloves, alcohol and other supplies under extras in the selling price.' },
+    ],
+    keywords: ['3d printing', '3d printer', 'filament cost', 'pla', 'petg', 'abs', 'spool', 'electricity', 'etsy', 'pricing', 'selling price', 'resin', 'slicer'],
+    related: ['profit-margin-calculator', 'freelance-rate-calculator'],
+  },
+  {
     slug: 'concrete-calculator',
     category: 'diy',
     name: 'Concrete Calculator',
